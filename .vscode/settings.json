@@ -1,0 +1,28 @@
+{
+    "files.exclude": {
+        "**/build": true,
+        "**/.venv": true,
+        "**/.idea": true,
+        "**/__pycache__": true,
+    },
+    "search.exclude": {
+        "**/build": true,
+        "**/.venv": true,
+        "**/.idea": true,
+        "**/.cache": true,
+        "**/.vscode": true,
+        "**/__pycache__": true,
+    },
+    "files.watcherExclude": {
+        "**/build": true,
+        "**/.venv/**": true,
+        "**/.idea/**": true,
+        "**/__pycache__": true,
+    },
+    "terminal.integrated.env.linux": {
+        "PYTHONPATH": "${workspaceFolder}/app",
+    },
+    "terminal.integrated.env.windows": {
+        "PYTHONPATH": "${workspaceFolder}/app",
+    }
+}
