@@ -5,6 +5,13 @@ from binance.error import ClientError, ServerError
 from common import logger
 from account import User
 
+def ExpectHandler(fun_name, error) -> None:
+    if isinstance(error, ClientError):
+        logger.error(f'Client Error {error.status_code}, ecode: {error.error_code}, emsg: {error.error_message}')
+    elif isinstance(error, ServerError):
+        logger.error(f'Server Error {error}')
+    else:
+        logger.error(f'Other Error {error}')
 
 class Client:
 
