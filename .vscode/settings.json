@@ -19,10 +19,10 @@
         "**/.idea/**": true,
         "**/__pycache__": true,
     },
-    "terminal.integrated.env.linux": {
-        "PYTHONPATH": "${workspaceFolder}/app",
-    },
-    "terminal.integrated.env.windows": {
-        "PYTHONPATH": "${workspaceFolder}/app",
-    }
+    // "terminal.integrated.env.linux": {
+    //     "PYTHONPATH": "${workspaceFolder}/app",
+    // },
+    // "terminal.integrated.env.windows": {
+    //     "PYTHONPATH": "${workspaceFolder}/app",
+    // }
 }
