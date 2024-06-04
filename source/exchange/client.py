@@ -21,6 +21,31 @@ class Client:
 
     def __init__(self, api_key: str, api_secret: str, **kwargs):
         self.client = UMFutures(api_key, api_secret, kwargs)
+        
+    @expections_handler
+    def GetPostionSide(self) -> int:
+        """
+        {
+            "dualSidePosition": true // "true": 双向持仓模式；"false": 单向持仓模式
+        }
+        """
+        res = self.client.get_position_mode()
+        if len(res) == 0: return -1
+        
+        return int(res["dualSidePosition"])
+    
+    @expections_handler
+    def ChangePostionSide(self) -> bool:
+        """
+        {
+            "code": 200,
+            "msg": "success"
+        }
+        """
+        res = self.client.change_position_mode(dualSidePosition='false')
+        if len(res) == 0: return False
+        
+        return res['msg'] == 'success'
 
     @expections_handler
     def GetUserData(self) -> dict:
@@ -40,6 +65,8 @@ class Client:
         ]
         """
         res = self.client.balance()
+        if len(res) == 0: return {}
+        
         for elem in res:
             if elem['asset'] != 'USDT':
                 continue
@@ -56,6 +83,10 @@ class Client:
             res_list[i] = [val if isinstance(val, int) else float(val) for val in res_list[i]]
 
         return res_list
+    
+    @expections_handler
+    def NewOrder(self, symbol: str) -> dict:
+        self.client.new_order(symbol)
 
 
 if __name__ == '__main__':

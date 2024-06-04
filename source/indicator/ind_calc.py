@@ -7,7 +7,8 @@ CfgType = MixSigConfig.MixSigClass.IndClass
 
 class IndCalc:
     
-    def __init__(self, cfg: list[CfgType]) -> None:
+    def __init__(self, lv: int, cfg: list[CfgType]) -> None:
+        self.lv: int = lv
         self.ind_dict: dict[int, IndBase] = {}
         
         for elem in cfg:
@@ -33,6 +34,6 @@ class IndCalc:
         level = int(2 * level - 4)
         if level < 1: return 0, 0
         
-        return signal, level
+        return level, signal
             
         

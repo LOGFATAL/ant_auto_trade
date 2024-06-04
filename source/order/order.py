@@ -1,9 +1,36 @@
+import time
+import enum
 import pandas as pd
 
 from common import logger
 from common.defines import ekline
 from .postion import Postion
 import static as st
+
+
+@enum.unique
+class epos_type(enum.Enum):
+    IP = enum.auto()
+    OP = enum.auto()
+    AP = enum.auto()
+    SP = enum.auto()
+    PP = enum.auto()
+
+class OrderParam:
+    """
+    名称			 描述
+    symbol			 交易对
+    side			 买卖方向 SELL, BUY
+    type			 订单类型 LIMIT, MARKET, STOP, TAKE_PROFIT, STOP_MARKET, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET
+    quantity		 下单数量,使用closePosition不支持此参数。
+    price			 委托价格
+    newClientOrderId 用户自定义的订单号，不可以重复出现在挂单中。如空缺系统会自动赋值。必须满足正则规则 ^[\.A-Z\:/a-z0-9_-]{1,36}$
+    stopPrice		 触发价, 仅 STOP, STOP_MARKET, TAKE_PROFIT, TAKE_PROFIT_MARKET 需要此参数
+    closePosition	 true, false；触发后全部平仓，仅支持STOP_MARKET和TAKE_PROFIT_MARKET；不与quantity合用；自带只平仓效果，不与reduceOnly 合用
+    """
+    def __init__(self, pos: Postion) -> None:
+        
+        self.side: str = 
 
 class Order:
 
@@ -44,21 +71,12 @@ class Order:
         for pos in self.pos_list:
             pos.Clear()
 
-    def Run(self, row: pd.Series) -> bool:
-        if self.trig_idx == -1:
-            self.Open(row)
-            return False
-
-        return self.Calc(row)
-
-    def Open(self, row: pd.Series) -> None:
-        if row[ekline.sig] == 0 or pd.isna(row[ekline.sig]): return
-        if self.lv != 0 and row[ekline.lv] != self.lv: return
+    def Open(self, sig: int, price: float) -> None:
         if self.trig_idx != -1: return
 
-        self.sig = row[ekline.sig]
-        self.open = row[ekline.close]
-        self.open_time = row[ekline.time]
+        self.sig = sig
+        self.open = price
+        self.open_time = time.time()
         self.trig_idx = 0
 
         for pos in self.pos_list:
@@ -78,10 +96,10 @@ class Order:
 
         self.Clear()
 
-    def Calc(self, row: pd.Series, repeated: bool = False) -> bool:
-        low = row[ekline.low]
-        high = row[ekline.high]
-        ktime = row[ekline.time]
+    def Trading(self, row: pd.Series) -> bool:
+        low = row[ekline.low.name]
+        high = row[ekline.high.name]
+        ktime = row[ekline.time.name]
 
         wprice = high if self.sig == 1 else low
         lprice = low if self.sig == 1 else high
@@ -102,7 +120,7 @@ class Order:
             return True
 
         self.trig_idx += 1
-        return self.Calc(row, True)
+        return self.Trading(row, True)
 
     def GetParam(self, idx: int) -> dict:
         param = {
