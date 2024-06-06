@@ -1,35 +1,47 @@
 import os
+import enum
 import time
 import pandas as pd
 
 from common import logger
 
-from order import Order
+from bn import Client
 from account import User
-from exchange import Client
+from strategy import Strategy
 from indicator import IndCalc
 from config import MixSigConfig
-from common.defines import ekline, estate
+from common.defines import ekline
 
 from .kline import Kline
+from .trader import Trader
+
+
+@enum.unique
+class State(enum.Enum):
+    stop    = enum.auto()
+    waiting = enum.auto()
+    trading = enum.auto()
 
 
 class AntAutoTrade:
     
     def __init__(self) -> None:
         self.symbol: str = ''
+        self.cur_price: float = 0.0
         
         self.user: User = None
         self.client: Client = None
-        self.status: estate = estate.stop
+        self.trader: Trader = None
+        self.status: State = State.stop
         self.klines: dict[str, Kline] = {}
-        self.orders: dict[int, Order] = {}
         self.ind_calcs: list[IndCalc] = []
         
-        self.trade_handler: Order = None
         
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
+        
+        # trader
+        self.trader = Trader()
         
         # user
         api_key: str = os.getenv('API_KEY')
@@ -46,13 +58,13 @@ class AntAutoTrade:
         for itv in itvs:
             self.klines[itv] = Kline(itv)
         
-        # ind_calcs & orders
+        # ind_calcs
         mix_sig_cfg: dict[int, MixSigConfig.MixSigClass] = MixSigConfig().GetItemDict()
         for cfg in mix_sig_cfg.values():
             self.ind_calcs.append(IndCalc(cfg.lv, cfg.ind_cls))
-            self.orders[cfg.lv] = Order(cfg.lv, cfg.sid, cfg.profit)
-            
+
         self.ind_calcs = self.ind_calcs[::-1]
+        
         
     def ChangePositionSide(self) -> None:
         side = self.client.GetPostionSide()
@@ -66,7 +78,8 @@ class AntAutoTrade:
         if not res:
             logger.error('Change position side error')
             exit(0)
-        
+
+
     def FetchData(self) -> None:
         # fetch klines
         self.FetchKlines()
@@ -74,28 +87,24 @@ class AntAutoTrade:
         # fetch user data
         res_data = self.client.GetUserData()
         self.user.SetData(res_data)
-        
+
+
     def FetchKlines(self) -> None:
         for kline in self.klines.values():
             args = kline.GetArgs()
             res_list = self.client.GetKlines(self.symbol, **args)
             kline.AddKlines(res_list)
             
-    def Trade(self, lv: int, sig: int, row: pd.Series) -> None:
-        if not lv or not sig: return
-        if lv not in self.orders.keys(): return
-        
-        self.status = estate.trading
-        
-        self.trade_handler = self.orders[lv]
-        self.trade_handler.Open(sig, row[ekline.close.name])
-        
+        self.cur_price = self.klines[0].GetPrice()
+
+
     def ProfitCheck(self) -> None:
-        if self.status == estate.stop:
+        if self.status == State.stop:
             return
-            
+
+
     def SigCalc(self) -> None:
-        if self.status == estate.trading:
+        if self.status == State.trading:
             return
         
         df_list: list[pd.DataFrame] = []
@@ -105,21 +114,36 @@ class AntAutoTrade:
         lv, sig = 0, 0
         for calc in self.ind_calcs:
             lv, sig = calc.Calc(df_list)
-            if not lv or not sig: continue
-            break
+            if not lv and not sig:
+                break
+        else:
+            return
         
-        self.Trade(lv, sig, df_list[0].iloc[-1].copy())
-    
+        self.status = State.trading
+        self.trader.Activate(lv, sig, self.cur_price)
+        
+        
+    def Trade(self) -> None:
+        req = self.trader.GetOpenPosReq()        
+        self.client.NewOrder(self.symbol, req.side, req.type, req.args)
+        
+        
+    def ConfirmTrade(self) -> None:
+        
+
+
     def Run(self) -> None:
+        self.status = State.waiting
+        
         while True:
             # fetch klines
             self.FetchKlines()
-            
-            # signal calculating
-            self.SigCalc()
-            
-            # trading
-            self.Trade()
-            
+            if self.status == State.waiting:
+                # signal calculating
+                self.SigCalc()
+            elif self.status == State.trading:
+                # trading
+                self.
+                pass
             
             time.sleep(1)

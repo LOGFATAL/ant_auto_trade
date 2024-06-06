@@ -4,35 +4,11 @@ import pandas as pd
 
 from common import logger
 from common.defines import ekline
-from .postion import Postion
+from .position import Position
 import static as st
 
 
-@enum.unique
-class epos_type(enum.Enum):
-    IP = enum.auto()
-    OP = enum.auto()
-    AP = enum.auto()
-    SP = enum.auto()
-    PP = enum.auto()
-
-class OrderParam:
-    """
-    名称			 描述
-    symbol			 交易对
-    side			 买卖方向 SELL, BUY
-    type			 订单类型 LIMIT, MARKET, STOP, TAKE_PROFIT, STOP_MARKET, TAKE_PROFIT_MARKET, TRAILING_STOP_MARKET
-    quantity		 下单数量,使用closePosition不支持此参数。
-    price			 委托价格
-    newClientOrderId 用户自定义的订单号，不可以重复出现在挂单中。如空缺系统会自动赋值。必须满足正则规则 ^[\.A-Z\:/a-z0-9_-]{1,36}$
-    stopPrice		 触发价, 仅 STOP, STOP_MARKET, TAKE_PROFIT, TAKE_PROFIT_MARKET 需要此参数
-    closePosition	 true, false；触发后全部平仓，仅支持STOP_MARKET和TAKE_PROFIT_MARKET；不与quantity合用；自带只平仓效果，不与reduceOnly 合用
-    """
-    def __init__(self, pos: Postion) -> None:
-        
-        self.side: str = 
-
-class Order:
+class Strategy:
 
     def __init__(self, lv: int, sid: int, profit: float) -> None:
         # base value
@@ -47,54 +23,43 @@ class Order:
 
         # calculating value
         self.sig: int = 0
-        self.open: float = 0.0
+        self.open_price: float = 0.0
+        
         self.capital: float = 0.0
-        self.trig_idx: int = -1
-        self.open_time: int = 0
-        self.detail_file: str = ''
-        self.pos_list: list[Postion] = []
+        self.stop_pos: Position = None
+        self.add_pos_list: list[Position] = []
 
         for idx in range(sid):
-            self.pos_list.append(Postion(idx, profit, self.offset_list[idx], self.amount_list[idx]))
+            self.add_pos_list.append(Position(idx, profit, self.offset_list[idx], self.amount_list[idx]))
 
-    def Reset(self, detail_file: str, capital: float = 10000.0) -> None:
-        self.capital = capital
-        self.detail_file = detail_file
-        self.Clear()
 
-    def Clear(self) -> None:
-        self.sig = 0
-        self.open = 0.0
-        self.trig_idx = -1
-        self.open_time = 0
-
-        for pos in self.pos_list:
-            pos.Clear()
+    def GetOpenPos(self, price: float) -> Position:
+        param = self.GetParam(0)
+   
 
     def Open(self, sig: int, price: float) -> None:
-        if self.trig_idx != -1: return
-
         self.sig = sig
-        self.open = price
-        self.open_time = time.time()
-        self.trig_idx = 0
+        self.open_price = price
 
-        for pos in self.pos_list:
-            param = self.GetParam(pos.idx)
-            pos.Reset(**param)
+        
+        # for pos in self.pos_list:
+        #     param = self.GetParam(pos.idx)
+        #     pos.Reset(**param)
+
 
     def Close(self, res: int, time: int) -> None:
         pos = self.pos_list[self.trig_idx]
 
         bprice = pos.avg_price
         eprice = pos.win_price if res == 1 else pos.lose_price
-        number = self.GetTotalNumber(self.trig_idx)
+        number = self.GetTotalQuantity(self.trig_idx)
 
         profit = (eprice * number - bprice * number) * self.sig
         tax = sum(pos.tax for pos in self.pos_list if pos.idx <= self.trig_idx)
         self.capital += (profit - tax)
 
         self.Clear()
+
 
     def Trading(self, row: pd.Series) -> bool:
         low = row[ekline.low.name]
@@ -122,27 +87,29 @@ class Order:
         self.trig_idx += 1
         return self.Trading(row, True)
 
+
     def GetParam(self, idx: int) -> dict:
         param = {
             'sig'      : self.sig,
-            'open'     : self.open,
+            'open'     : self.open_price,
             'capital'  : self.capital,
             'next_open': self.GetNextOpen(idx),
             'tamount'  : self.GetTotalAmount(idx),
-            'tnumber'  : self.GetTotalNumber(idx)
+            'tnumber'  : self.GetTotalQuantity(idx)
             }
         return param
+
 
     def GetNextOpen(self, idx: int) -> float:
         if idx == len(self.pos_list) - 1:
             return 0.0
 
-        return self.open * (1 - self.offset_list[idx + 1] * self.sig)
+        return self.open_price * (1 - self.offset_list[idx + 1] * self.sig)
+
 
     def GetTotalAmount(self, idx: int) -> float:
         return sum(pos.amount for pos in self.pos_list if pos.idx <= idx)
 
-    def GetTotalNumber(self, idx: int) -> float:
-        return sum(pos.number for pos in self.pos_list if pos.idx <= idx)
 
-
+    def GetTotalQuantity(self, idx: int) -> float:
+        return sum(pos.quantity for pos in self.pos_list if pos.idx <= idx)

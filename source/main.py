@@ -1,9 +1,17 @@
-import json
-from common.utils import GetRootPath
+import math
+from decimal import Decimal
 
+# 创建 Decimal 对象
+x = Decimal('10.51')
+y = Decimal('3')
 
-print(type(GetRootPath()))
+# 进行精确的十进制数值计算
+result = x / y
 
-with open(r'F:\PUG\GAC\ant_auto_trade\config\user.json', 'r') as f:
-    js = json.load(f)
-    print(js)
+print(result)  # 输出为 3.5
+
+val = '0.00100000'
+num = val[1::].find('1')
+multiplier = Decimal(10**num)
+a = Decimal(math.ceil(result * multiplier)) / multiplier
+print(a)

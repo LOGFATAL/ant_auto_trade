@@ -3,7 +3,7 @@ import os
 from common import logger
 
 from account import User
-from exchange import Client
+from binance import Client
 from config import UserConfig, MixSigConfig
 
 class App:
