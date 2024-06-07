@@ -8,10 +8,18 @@ def GetTimeStr(time_stamp: int) -> str:
     time_stamp = time.localtime(time_stamp)
     return time.strftime("%Y/%m/%d %H:%M:%S", time_stamp)
 
+
+def GetTimeStrPure(time_stamp: int) -> str:
+    time_stamp = int(time_stamp // 1000)
+    time_stamp = time.localtime(time_stamp)
+    return time.strftime("%Y%m%d%H%M%S", time_stamp)
+
+
 def GetRootPath() -> str:
     cur_path = os.path.dirname(os.path.abspath(__file__))
     app_path = os.path.dirname(cur_path)
     return os.path.dirname(app_path)
+
 
 def GetConfigPath(name: str) -> str:
     root_path = GetRootPath()

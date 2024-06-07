@@ -31,16 +31,41 @@ class Order:
     """
     def __init__(self, idx: int, sig: int, side: df.order_side, type: df.order_type, info: dict) -> None:
         # base value
-        self.sig: int = sig
         self.idx: int = idx
         
         # message value
-        self.info: dict = info                  # 请求兼计算信息
-        self.side: df.order_side = side         # 买卖方向
-        self.type: df.order_type = type         # 订单类型
-        self.status: df.order_status = None     # 订单状态
+        self.id: int = 0                                    # 订单号
+        self.info: dict = info                              # 请求兼计算信息
+        self.side: df.order_side = side                     # 买卖方向
+        self.type: df.order_type = type                     # 订单类型
+        self.status: df.order_status = df.order_status.NEW  # 订单状态
         self.callback_msg: dict = {}
         
     
     def Update(self, msg: dict) -> None:
+        """
+        "clientOrderId": "testOrder",       // 用户自定义的订单号
+        "cumQuote": "0",                    // 成交金额
+        "executedQty": "0",                 // 成交量
+        "orderId": 22542179,                // 系统订单号
+        "avgPrice": "0.00000",              // 平均成交价
+        "origQty": "10",                    // 原始委托数量
+        "price": "0",                       // 委托价格
+        "side": "SELL",                     // 买卖方向
+        "positionSide": "SHORT",            // 持仓方向
+        "status": "NEW",                    // 订单状态
+        "stopPrice": "0",                   // 触发价，对`TRAILING_STOP_MARKET`无效
+        "symbol": "BTCUSDT",                // 交易对
+        "type": "TRAILING_STOP_MARKET",     // 订单类型
+        "origType": "TRAILING_STOP_MARKET", // 触发前订单类型
+        "updateTime": 1566818724722,        // 更新时间
+        """
+        self.status = df.order_status(msg['status'])
         self.callback_msg = msg
+
+    
+    def GetAvgPrice(self) -> float:
+        return self.callback_msg['avgPrice']
+    
+    def GetExecutedQty(self) -> float:
+        return self.callback_msg['executedQty']
