@@ -30,13 +30,40 @@ client = UMFutures("5501eff1e40d90d04c1d9ee3131c0fa155dec60fc03f1d89283693dd3811
 # res = client.klines('DOGEUSDT', '1d', limit=10)
 
 # res = client.new_order_test(symbol='DOGEUSDT', side='BUY', type='MARKET', quantity=40)
-@expections_handler
-def Query() -> dict:
-    res = client.query_order(symbol='DOGEUSDT', orderId=123456789)
-    if len(res) == 0:
-        return {}
+# @expections_handler
+# def Query() -> dict:
+#     res = client.query_order(symbol='DOGEUSDT', orderId=123456789)
+#     if len(res) == 0:
+#         return {}
     
-    return res
+#     return res
 
-res = Query()
+# res = Query()
+# print(res)
+
+info = {}
+info['quantity'] = 0.01
+info['newClientOrderId'] = 1
+res = client.new_order('BTCUSDT', 'SELL', 'MARKET', **info)
+print(res)
+print('-----------------------------------')
+
+res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
+print(res)
+print('-----------------------------------')
+
+info['newClientOrderId'] = 2
+res = client.new_order('BTCUSDT', 'SELL', 'MARKET', **info)
+print(res)
+print('-----------------------------------')
+
+res = client.query_order(symbol='BTCUSDT', origClientOrderId=2)
+print(res)
+print('-----------------------------------')
+
+res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
+print(res)
+print('-----------------------------------')
+
+res = client.get_all_orders('BTCUSDT')
 print(res)
