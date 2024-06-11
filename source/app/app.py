@@ -4,23 +4,16 @@ import time
 import pandas as pd
 
 from common import logger
+from config import MixSigConfig
+import common.defines as df
 
 from bn import Client
 from account import User
-from strategy import Strategy
+from trader import Order
+from trader import Trader
 from indicator import IndCalc
-from config import MixSigConfig
-from common.defines import ekline
 
 from .kline import Kline
-from .trader import Trader
-
-
-@enum.unique
-class State(enum.Enum):
-    stop    = enum.auto()
-    waiting = enum.auto()
-    trading = enum.auto()
 
 
 class AntAutoTrade:
@@ -32,13 +25,15 @@ class AntAutoTrade:
         self.user: User = None
         self.client: Client = None
         self.trader: Trader = None
-        self.status: State = State.stop
+        self.status: df.app_status = df.app_status.stop
+        
         self.klines: dict[str, Kline] = {}
         self.ind_calcs: list[IndCalc] = []
         
         
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
+        self.status = df.app_status.waiting
         
         # trader
         self.trader = Trader()
@@ -99,12 +94,12 @@ class AntAutoTrade:
 
 
     def ProfitCheck(self) -> None:
-        if self.status == State.stop:
+        if self.status == df.app_status.stop:
             return
 
 
     def SigCalc(self) -> None:
-        if self.status == State.trading:
+        if self.status == df.app_status.trading:
             return
         
         df_list: list[pd.DataFrame] = []
@@ -119,31 +114,52 @@ class AntAutoTrade:
         else:
             return
         
-        self.status = State.trading
+        self.status = df.app_status.trading
         self.trader.Activate(lv, sig, self.cur_price)
         
         
-    def Trade(self) -> None:
-        req = self.trader.GetOpenPosReq()        
-        self.client.NewOrder(self.symbol, req.side, req.type, req.args)
+    def Trading(self) -> None:
+        if self.trader is None:
+            logger.error('Trader is None')
+            return
+        
+        res = {}
+        for order in self.trader.GetActionOrders():
+            if order.status == df.order_status.INIT:
+                res = self.client.NewOrder(order)
+            elif order.status == df.order_status.NEW:
+                res = self.client.QueryOrder(order)
+            elif order.status == df.order_status.MODIFY:
+                res = self.client.ModifyOrder(order)
+
+            self.status = self.trader.ConfirmOrder(res)
         
         
-    def ConfirmTrade(self) -> None:
+    def Statement(self) -> None:
+        res = self.client.CancelAllOrders(self.symbol)
+        logger.info(res)
         
+        self.trader = None
+        self.status = df.app_status.waiting
 
 
     def Run(self) -> None:
-        self.status = State.waiting
-        
         while True:
             # fetch klines
             self.FetchKlines()
-            if self.status == State.waiting:
+            
+            if self.status == df.app_status.error:
+                # error
+                pass
+            elif self.status == df.app_status.waiting:
                 # signal calculating
                 self.SigCalc()
-            elif self.status == State.trading:
+            elif self.status == df.app_status.trading:
                 # trading
-                self.
-                pass
+                self.Trading()
+            elif self.status == df.app_status.statement:
+                # statement
+                self.Statement()
+            
             
             time.sleep(1)

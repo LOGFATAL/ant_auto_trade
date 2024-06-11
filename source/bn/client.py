@@ -3,6 +3,7 @@ from binance.um_futures import UMFutures
 from binance.error import ClientError, ServerError
 
 from common import logger
+from trader import Order
 
 
 def expections_handler(func: callable) -> callable:
@@ -52,7 +53,7 @@ class Client:
 
 
     @expections_handler
-    def ChangeLeverage(self, leverage: int) -> int:
+    def ChangeLeverage(self, symbol: str, leverage: int) -> int:
         """
         {
             "leverage": 21,                             // 杠杆倍数
@@ -60,10 +61,20 @@ class Client:
             "symbol": "BTCUSDT"                         // 交易对
         }
         """
-        res = self.client.change_leverage(self.symbol, leverage)
-        if len(res) == 0: return 0
-        
+        res = self.client.change_leverage(symbol, leverage)
         return int(res['maxNotionalValue'])
+    
+
+    @expections_handler
+    def CancelAllOrders(self, symbol: str) -> dict:
+        """
+        {
+            "code": 200, 
+            "msg": "The operation of cancel all open order is done."
+        }
+        """
+        res = self.client.cancel_open_orders(symbol)
+        return res
 
 
     @expections_handler
@@ -84,7 +95,6 @@ class Client:
         ]
         """
         res = self.client.balance()
-        if len(res) == 0: return {}
         
         for elem in res:
             if elem['asset'] != 'USDT':
@@ -94,19 +104,7 @@ class Client:
 
 
     @expections_handler
-    def GetKlines(self, symbol: str, **kwargs) -> list:
-        res = self.client.klines(symbol, kwargs['interval'], startTime=kwargs['stime'], endTime=kwargs['etime'])
-        if len(res) == 0: return []
-
-        res_list = [k[:8] for k in res]
-        for i in range(len(res_list)):
-            res_list[i] = [val if isinstance(val, int) else float(val) for val in res_list[i]]
-
-        return res_list
-
-
-    @expections_handler
-    def NewOrder(self, symbol: str, side: str, type: str, **kwargs) -> dict:
+    def NewOrder(self, order: Order) -> dict:
         """
         {
             "clientOrderId": "testOrder",       // 用户自定义的订单号
@@ -137,21 +135,32 @@ class Client:
             "goodTillDate": 1693207680000       //订单TIF为GTD时的自动取消时间
         }
         """
-        res = self.client.new_order(symbol, side, type, **kwargs)
-        if len(res) == 0: return {}
-        
+        res = self.client.new_order(order.symbol, order.side, order.type, order.info)
         return res
     
     
+    @expections_handler
+    def ModifyOrder(self, order: Order) -> dict:
+        res = self.client.modify_order(order.symbol, order.side, order.GetQuantity(), order.GetPrice(), order.id)
+        return res
+    
+    
+    @expections_handler
     def QueryOrder(self, symbol: str, orderId: int) -> dict:
         res = self.client.query_order(symbol, orderId)
-        if len(res) == 0: return {}
-        
         return res
     
     
-    def CancelOrders(self, symbol: str, orderIdList: list) -> dict:
-        res = self.client.cancel_batch_order()
+    @expections_handler
+    def GetKlines(self, symbol: str, **kwargs) -> list:
+        res = self.client.klines(symbol, kwargs['interval'], startTime=kwargs['stime'], endTime=kwargs['etime'])
+
+        res_list = [k[:8] for k in res]
+        for i in range(len(res_list)):
+            res_list[i] = [val if isinstance(val, int) else float(val) for val in res_list[i]]
+
+        return res_list
+
 
 if __name__ == '__main__':
     exch = Client()

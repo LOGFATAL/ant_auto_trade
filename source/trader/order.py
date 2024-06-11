@@ -29,16 +29,17 @@ class Order:
     "selfTradePreventionMode": "NONE", 		// 订单自成交保护模式
     "goodTillDate": 1693207680000      		// 订单TIF为GTD时的自动取消时间
     """
-    def __init__(self, idx: int, sig: int, side: df.order_side, type: df.order_type, info: dict) -> None:
+    def __init__(self, idx: int, symbol: str) -> None:
         # base value
         self.idx: int = idx
+        self.symbol: str = symbol
         
         # message value
         self.id: int = 0                                    # 订单号
-        self.info: dict = info                              # 请求兼计算信息
-        self.side: df.order_side = side                     # 买卖方向
-        self.type: df.order_type = type                     # 订单类型
-        self.status: df.order_status = df.order_status.NEW  # 订单状态
+        self.info: dict = {}                                # 请求兼计算信息
+        self.side: df.order_side = None                     # 买卖方向
+        self.type: df.order_type = None                     # 订单类型
+        self.status: df.order_status = df.order_status.INIT # 订单状态
         self.callback_msg: dict = {}
         
     
@@ -60,10 +61,26 @@ class Order:
         "origType": "TRAILING_STOP_MARKET", // 触发前订单类型
         "updateTime": 1566818724722,        // 更新时间
         """
+        self.id = msg['orderId']
         self.status = df.order_status(msg['status'])
         self.callback_msg = msg
 
+
+    # befor trade
+    def GetPrice(self) -> float:
+        return self.info['price']
     
+    def SetPrice(self, price: float) -> None:
+        self.info['price'] = price
+    
+    def GetQuantity(self) -> float:
+        return self.info['quantity']
+    
+    def SetQuantity(self, quantity: float) -> None:
+        self.info['quantity'] = quantity
+    
+    
+    # after trade
     def GetAvgPrice(self) -> float:
         return self.callback_msg['avgPrice']
     

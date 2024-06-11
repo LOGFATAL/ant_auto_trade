@@ -2,6 +2,17 @@ from enum import Enum, auto, unique
 
 g_kline_limit_len = 100
 
+
+# app
+@unique
+class app_status(Enum):
+    stop      = auto()
+    error     = auto()
+    waiting   = auto()
+    trading   = auto()
+    statement = auto()
+
+
 # normal
 @unique
 class ekline(Enum):
@@ -24,15 +35,6 @@ class eind(Enum):
 
 # trade & order
 @unique
-class trade_type(Enum):
-    IP = auto()
-    OP = auto()
-    AP = auto()
-    SP = auto()
-    PP = auto()
-    
-
-@unique
 class order_side(Enum):
     INV  = 0
     BUY  = 1
@@ -41,14 +43,19 @@ class order_side(Enum):
 
 @unique
 class order_type(Enum):
-    LIMIT       = trade_type.AP # 限价单
-    MARKET      = trade_type.OP # 市价单
-    STOP        = trade_type.SP # 止损限价单
-    TAKE_PROFIT = trade_type.PP # 止盈限价单
+    LIMIT       = auto() # 限价单
+    MARKET      = auto() # 市价单
+    STOP        = auto() # 止损限价单
+    TAKE_PROFIT = auto() # 止盈限价单
     
 
 @unique
 class order_status(Enum):
+    # custom
+    INIT                = auto() # 初始化
+    MODIFY              = auto() # 修改订单
+    
+    # system
     NEW                 = auto() # 新建订单
     FILLED              = auto() # 全部成交
     EXPIRED             = auto() # 订单过期(根据timeInForce参数规则)
