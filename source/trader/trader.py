@@ -12,13 +12,13 @@ from .filter import Filter
 
 class Trader:
     
-    def __init__(self, symbol: str, filter: Filter) -> None:
+    def __init__(self, symbol: str) -> None:
         self.symbol: str = symbol
-        self.filter: Filter = filter
         
         self.lv: int = 0
         self.sig: int = 0
         self.time: int = 0
+        self.filter: Filter = None
         self.balance: float = 0.0
         self.offset_list: list[float] = []
         self.amount_list: list[float] = []
@@ -47,6 +47,7 @@ class Trader:
         self.sig = sig
         self.time = time.time()
         self.balance = balance
+        self.filter = Filter()
         
         self.cfg = MixSigConfig().GetItemInfo(lv)
         self.offset_list = st.GetOffsetProps(self.cfg.sid)

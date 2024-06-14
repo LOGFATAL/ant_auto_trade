@@ -8,10 +8,10 @@ class Kline:
 
     def __init__(self, itv: str) -> None:
         self.itv: str = itv
-        self.df: pd.DataFrame = pd.DataFrame(columns=[col for col in defines.ekline])
+        self.df: pd.DataFrame = pd.DataFrame(columns=[col.name for col in defines.ekline])
 
     def GetArgs(self) -> dict:
-        res_dict = {'interval': self.itv, 'limit': 1 if len(self.df) > 0 else 1000}
+        res_dict = {'interval': self.itv, 'limit': 1 if len(self.df) > 0 else 50}
 
         return res_dict
 
@@ -39,7 +39,7 @@ class Kline:
         if len(self.df) < defines.g_kline_limit_len:
             return
 
-        self.df = self.df.iloc[40:].reset_index(drop=True)
+        self.df = self.df.iloc[50:].reset_index(drop=True)
         logger.debug(f'CutKlines: itv={self.itv}')
 
     def GetTime(self) -> int:
@@ -52,4 +52,4 @@ class Kline:
         if self.df.empty: return 0
 
         row = self.df.iloc[-1]
-        return row['price']
+        return row['close']

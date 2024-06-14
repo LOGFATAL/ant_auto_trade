@@ -3,6 +3,9 @@ import enum
 from decimal import Decimal
 
 
+from common import Singleton
+
+
 @enum.unique
 class ftype(enum.Enum):
     LOT_SIZE            = enum.auto() # 数量限制
@@ -29,10 +32,10 @@ def RoundUp(n, decimals = 0):
     return Decimal(math.ceil(n * multiplier)) / multiplier
 
 
-class Filter:
+class Filter(metaclass=Singleton):
     
     def __init__(self, filter_list: list) -> None:
-        self.filters: dict = { ftype(info['filterType']): info for info in filter_list }
+        self.filters: dict = { info['filterType']: info for info in filter_list }
     
         
     def GetNotionalInfo(self) -> float:
@@ -42,7 +45,7 @@ class Filter:
             "notional": "5.0", 
         }
         """
-        info = self.filters.get(ftype.MIN_NOTIONAL)
+        info = self.filters.get(ftype.MIN_NOTIONAL.name)
         return info['notional']
     
     
@@ -55,7 +58,7 @@ class Filter:
             "stepSize": "1"                 // 订单最小数量间隔
         }
         """
-        info = self.filters.get(ftype.MARKET_LOT_SIZE if is_market else ftype.LOT_SIZE)
+        info = self.filters.get(ftype.MARKET_LOT_SIZE.name if is_market else ftype.LOT_SIZE.name)
         return info['stepSize'], info['minQty'], info['maxQty']
     
     
@@ -68,7 +71,7 @@ class Filter:
             "tickSize": "0.0001"            // 订单最小价格间隔
         }
         """
-        info = self.filters.get(ftype.PRICE_FILTER)
+        info = self.filters.get(ftype.PRICE_FILTER.name)
         return info['tickSize'], info['minPrice'], info['maxPrice']
     
     
@@ -87,3 +90,4 @@ class Filter:
         
     def CalcQuantity(self, quantity: float, is_market: bool) -> float:
         step, min_qty, max_qty = self.GetLotInfo(is_market)
+        return self._Calc(quantity, step, min_qty, max_qty)

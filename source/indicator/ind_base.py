@@ -16,6 +16,9 @@ class IndBase:
         self.df: pd.DataFrame = pd.DataFrame()
 
     def Run(self, df_list: list[pd.DataFrame]) -> int:
+        if self.name == eind.td.name:
+            df_list = df_list[:1]
+        
         sig_list: list = []
         for df in df_list:
             sig_list.append(self.Calc(df.copy()))
@@ -52,10 +55,6 @@ class IndBase:
 
     def LogInfo(self) -> str:
         ...
-    def SaveData(self) -> str:
-        ...
-    def LoadData(self, content: str) -> None:
-        ...
 
 
 class IndBbands(IndBase):
@@ -65,8 +64,8 @@ class IndBbands(IndBase):
         指标运算需要的参数: std, len
     """
 
-    def __init__(self) -> None:
-        super().__init__(eind.boll.name)
+    def __init__(self, args: dict) -> None:
+        super().__init__(eind.boll.name, args)
 
     def CalcInd(self) -> None:
         df = self.df
@@ -87,8 +86,8 @@ class IndRsi(IndBase):
         指标运算需要的参数: len
     """
 
-    def __init__(self) -> None:
-        super().__init__(eind.rsi.name)
+    def __init__(self, args: dict) -> None:
+        super().__init__(eind.rsi.name, args)
 
     def CalcInd(self) -> None:
         df = self.df
@@ -108,8 +107,8 @@ class IndKdj(IndBase):
         指标运算需要的参数: std, len, sig, up, low
     """
 
-    def __init__(self) -> None:
-        super().__init__(eind.kdj.name)
+    def __init__(self, args: dict) -> None:
+        super().__init__(eind.kdj.name, args)
 
     def CalcInd(self) -> None:
         df = self.df
@@ -124,8 +123,8 @@ class IndKdj(IndBase):
 
 class IndTd(IndBase):
 
-    def __init__(self) -> None:
-        super().__init__(eind.td.name)
+    def __init__(self, args: dict) -> None:
+        super().__init__(eind.td.name, args)
 
     def CalcInd(self) -> None:
         df = self.df
@@ -137,13 +136,3 @@ class IndTd(IndBase):
         df = self.df
         df.loc[df['lower'] >= 9, 'signal'] = 1 * df['lower']
         df.loc[df['upper'] >= 9, 'signal'] = -1 * df['upper']
-
-    def CalcRes(self) -> None:
-        signal = self.df.iloc[-1]['signal']
-        self.sig = 0 if pd.isna(signal) else signal
-        
-        if not self.sig: return
-
-        self.sig /= abs(self.sig)
-        self.sig *= 1 if abs(signal) >= 12 else 0.5
-

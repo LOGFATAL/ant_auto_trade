@@ -1,5 +1,4 @@
 import os
-import enum
 import time
 import pandas as pd
 
@@ -23,7 +22,6 @@ class AntAutoTrade:
         self.cur_price: float = 0.0
         
         self.user: User = None
-        self.filter: Filter = None
         self.client: Client = None
         self.trader: Trader = None
         self.status: df.app_status = df.app_status.stop
@@ -34,19 +32,23 @@ class AntAutoTrade:
         
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
-        self.status = df.app_status.waiting
+        self.status = df.app_status.sigcalc
         
         # trader
-        self.trader = Trader()
+        self.trader = Trader(self.symbol)
         
-        # user
-        api_key: str = os.getenv('API_KEY')
-        api_secret: str = os.getenv('API_SECRET')
+        kwargs = {}
+        api_key, api_secret = '', ''
+        if os.getenv("TEST_MODE"): 
+            kwargs["base_url"] = os.getenv("TEST_URL")
+            api_key = os.getenv('TEST_API_KEY')
+            api_secret = os.getenv('TEST_API_SECRET')
+        else:
+            api_key = os.getenv('API_KEY')
+            api_secret = os.getenv('API_SECRET')
+        
+        # user & client
         self.user = User(api_key, api_secret)
-        
-        # client
-        kwargs: dict = {}
-        if os.getenv("TEST_MODE"): kwargs["base_url"] = os.getenv("TEST_URL")
         self.client = Client(api_key, api_secret, **kwargs)
         
         # klines
@@ -64,28 +66,24 @@ class AntAutoTrade:
         
     def ChangePositionSide(self) -> None:
         side = self.client.GetPostionSide()
-        if side == -1:
+        if side is None or side == -1:
             logger.error('Get position side error')
             exit(0)
-            
         if side == 0: return
         
         res = self.client.ChangePostionSide()
-        if not res:
+        if res is None:
             logger.error('Change position side error')
             exit(0)
 
 
     def FetchData(self) -> None:
-        # fetch exchange info
-        self.FetchExchangeInfo()
-        
         # fetch klines
         self.FetchKlines()
-            
         # fetch user data
-        res_data = self.client.GetUserData()
-        self.user.SetData(res_data)
+        self.FetchUserData()
+        # fetch exchange info
+        self.FetchExchangeInfo()
         
     
     def FetchExchangeInfo(self) -> None:
@@ -93,31 +91,40 @@ class AntAutoTrade:
         if res is None or 'symbols' not in res:
             logger.error('Get exchange info error')
             exit(0)
-            
+
+        filters = []
         for info in res['symbols']:
             if info['symbol'] != self.symbol:
                 continue
-            
-            self.filter = Filter(info['filters'])
+            filters = info['filters']
             break
             
-        if self.filter is None:
+        if len(filters) == 0:
             logger.error(f'Cant find {self.symbol} in filter info')
             exit(0)
+            
+        Filter(filters)
 
 
     def FetchKlines(self) -> None:
         for kline in self.klines.values():
             args = kline.GetArgs()
-            res_list = self.client.GetKlines(self.symbol, **args)
+            res_list = self.client.GetKlines(self.symbol, kline.itv, **args)
+            if res_list is None:
+                logger.error(f'Get {kline.itv} klines error: {args}')
+                continue
+            
             kline.AddKlines(res_list)
             
-        self.cur_price = self.klines[0].GetPrice()
-
-
-    def ProfitCheck(self) -> None:
-        if self.status == df.app_status.stop:
-            return
+        self.cur_price = list(self.klines.values())[0].GetPrice()
+        
+    
+    def FetchUserData(self) -> None:
+        res = self.client.GetUserData()
+        if res is None:
+            logger.error('Get user data error')
+            exit(0)
+        self.user.SetData(res)
 
 
     def SigCalc(self) -> None:
@@ -133,8 +140,8 @@ class AntAutoTrade:
             lv, sig = calc.Calc(df_list)
             if not lv and not sig:
                 break
-        else:
-            return
+            
+        if not lv or not sig: return
         
         self.status = df.app_status.trading
         self.trader.Activate(lv, sig, self.cur_price)
@@ -154,15 +161,23 @@ class AntAutoTrade:
             elif order.status == df.order_status.MODIFY:
                 res = self.client.ModifyOrder(order)
 
+            if res is None:
+                logger.error(f'Trading error: {order.idx}, {order.status}')
+                continue
+            
             self.status = self.trader.ConfirmOrder(res)
         
         
     def Statement(self) -> None:
         res = self.client.CancelAllOrders(self.symbol)
+        if res is None:
+            logger.error('Cancel all orders error')
+            return
         logger.info(res)
         
         self.trader = None
-        self.status = df.app_status.waiting
+        self.status = df.app_status.sigcalc
+        self.FetchUserData()
 
 
     def Run(self) -> None:
@@ -173,7 +188,7 @@ class AntAutoTrade:
             if self.status == df.app_status.error:
                 # error
                 pass
-            elif self.status == df.app_status.waiting:
+            elif self.status == df.app_status.sigcalc:
                 # signal calculating
                 self.SigCalc()
             elif self.status == df.app_status.trading:
@@ -184,4 +199,4 @@ class AntAutoTrade:
                 self.Statement()
             
             
-            time.sleep(1)
+            time.sleep(0.5)

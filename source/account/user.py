@@ -15,7 +15,7 @@ class User:
         
     def SetData(self, data: dict) -> None:
         if len(data) == 0:
-            logger.error(f'user {self.uid} get data error')
+            logger.error(f'user get data error')
             return
         
         self.active = True

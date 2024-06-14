@@ -1,6 +1,6 @@
 from enum import Enum, auto, unique
 
-g_kline_limit_len = 100
+g_kline_limit_len = 150
 
 
 # app
@@ -8,7 +8,7 @@ g_kline_limit_len = 100
 class app_status(Enum):
     stop      = auto()
     error     = auto()
-    waiting   = auto()
+    sigcalc   = auto()
     trading   = auto()
     statement = auto()
 
@@ -16,13 +16,14 @@ class app_status(Enum):
 # normal
 @unique
 class ekline(Enum):
-    idx    = auto()
-    time   = auto()
-    open   = auto()
-    high   = auto()
-    low    = auto()
-    close  = auto()
-    volume = auto()
+    time   = auto()     # 开盘时间
+    open   = auto()     # 开盘价
+    high   = auto()     # 最高价
+    low    = auto()     # 最低价
+    close  = auto()     # 收盘价
+    volume = auto()     # 成交量
+    quote  = auto()     # 成交额
+    trades = auto()     # 成交笔数
     
 
 @unique

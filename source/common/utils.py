@@ -23,4 +23,4 @@ def GetRootPath() -> str:
 
 def GetConfigPath(name: str) -> str:
     root_path = GetRootPath()
-    return f'{root_path}/config/{name}.json'
+    return f'{root_path}/configs/tables/{name}'

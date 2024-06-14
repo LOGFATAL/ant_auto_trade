@@ -1,29 +1,13 @@
-import os
+from .app import AntAutoTrade
 
-from common import logger
-
-from account import User
-from binance import Client
-from config import UserConfig, MixSigConfig
-
-class App:
+class App(AntAutoTrade):
     
     def __init__(self) -> None:
-        self.user: User = None
-        self.client: Client = None
+        super().__init__()
         
-    def Init(self) -> None:
-        api_key: str = os.getenv('API_KEY')
-        api_secret: str = os.getenv('API_SECRET')
-        self.user = User(api_key, api_secret)
+    def Launch(self) -> None:
+        self.Init()
+        self.ChangePositionSide()
+        self.FetchData()
         
-        kwargs: dict = {}
-        if os.getenv("TEST_MODE"): kwargs["base_url"] = os.getenv("TEST_URL")
-        self.client = Client(api_key, api_secret, **kwargs)
-    
-    def Run(self) -> None:
-        logger.info(f'============Ant Auto Trade Started!!!============')
-        
-        while True:
-            self.client.InitUser()
-            
+        self.Run()

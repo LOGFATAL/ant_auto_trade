@@ -22,7 +22,7 @@ def expections_handler(func: callable) -> callable:
 class Client:
 
     def __init__(self, api_key: str, api_secret: str, **kwargs):
-        self.client = UMFutures(api_key, api_secret, kwargs)
+        self.client = UMFutures(api_key, api_secret, **kwargs)
 
 
     @expections_handler
@@ -154,10 +154,11 @@ class Client:
     
     
     @expections_handler
-    def GetKlines(self, symbol: str, **kwargs) -> list:
-        res = self.client.klines(symbol, kwargs['interval'], startTime=kwargs['stime'], endTime=kwargs['etime'])
+    def GetKlines(self, symbol: str, itv: str, **kwargs) -> list:
+        res = self.client.klines(symbol, itv, limit=kwargs['limit'])
 
-        res_list = [k[:8] for k in res]
+        # close time useless  delete it
+        res_list = [k[:6] + k[7:9] for k in res]
         for i in range(len(res_list)):
             res_list[i] = [val if isinstance(val, int) else float(val) for val in res_list[i]]
 
