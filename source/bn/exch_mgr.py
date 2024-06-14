@@ -1,42 +1,6 @@
 from common import Singleton
 
-"""
-{
-    "exchangeFilters": [],
-    "rateLimits": [ // API访问的限制
-        {
-            "interval": "MINUTE", // 按照分钟计算
-            "intervalNum": 1, // 按照1分钟计算
-            "limit": 2400, // 上限次数
-            "rateLimitType": "REQUEST_WEIGHT" // 按照访问权重来计算
-        },
-        {
-            "interval": "MINUTE",
-            "intervalNum": 1,
-            "limit": 1200,
-            "rateLimitType": "ORDERS" // 按照订单数量来计算
-        }
-    ],
-    "serverTime": 1565613908500, // 请忽略。如果需要获取当前系统时间，请查询接口 “GET /fapi/v1/time”
-    "assets": [ // 资产信息
-        {
-            "asset": "BUSD",
-            "marginAvailable": true, // 是否可用作保证金
-            "autoAssetExchange": 0 // 仅对vip 2-9用户生效
-        },
-        {
-            "asset": "USDT",
-            "marginAvailable": true, // 是否可用作保证金
-            "autoAssetExchange": 0 // 仅对vip 2-9用户生效
-        },
-        {
-            "asset": "BNB",
-            "marginAvailable": false, // 是否可用作保证金
-            "autoAssetExchange": null // 仅对vip 2-9用户生效
-        }
-    ],
-}
-"""
+
 class SymbolFilter:
     """
     {
@@ -77,11 +41,32 @@ class SymbolFilter:
         ],
     }
     """
-    def __init__(self) -> None:
-        pass
+    def __init__(self, info: dict) -> None:
+        self.filters: dict = {}
+        
+        for elem in info['filters']:
+            self.filters[elem['filterType']] = elem
+
 
 
 class ExchangeManager(metaclass=Singleton):
-    
+    """
+    {
+        "rateLimits": [ // API访问的限制
+            {
+                "interval": "MINUTE", // 按照分钟计算
+                "intervalNum": 1, // 按照1分钟计算
+                "limit": 2400, // 上限次数
+                "rateLimitType": "REQUEST_WEIGHT" // 按照访问权重来计算
+            },
+            {
+                "interval": "MINUTE",
+                "intervalNum": 1,
+                "limit": 1200,
+                "rateLimitType": "ORDERS" // 按照订单数量来计算
+            }
+        ],
+    }
+    """
     def __init__(self) -> None:
         pass

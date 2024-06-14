@@ -40,30 +40,49 @@ client = UMFutures("5501eff1e40d90d04c1d9ee3131c0fa155dec60fc03f1d89283693dd3811
 
 # res = Query()
 # print(res)
+# res = client.cancel_open_orders('BTCUSDT')
+# print(res)
+# info = {}
+# info['price'] = 70000
+# info['quantity'] = 0.075675
+# info['timeInForce'] = 'GTC'
+# info['newClientOrderId'] = 1
+# res = client.new_order('BTCUSDT', 'SELL', 'LIMIT', **info)
+# print(res)
+# print('-----------------------------------')
 
-info = {}
-info['quantity'] = 0.01
-info['newClientOrderId'] = 1
-res = client.new_order('BTCUSDT', 'SELL', 'MARKET', **info)
-print(res)
-print('-----------------------------------')
+# res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
+# # res = client.exchange_info()
+# print(res)
+# print('-----------------------------------')
 
-res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
-print(res)
-print('-----------------------------------')
+# info = {}
+# info['quantity'] = 0.019
+# info['price'] = 68400
+# info['stopPrice'] = 68400
+# info['timeInForce'] = 'GTC'
+# info['newClientOrderId'] = 3
+# res = client.new_order('BTCUSDT', 'BUY', 'STOP', **info)
+# print(res)
+# print('-----------------------------------')
 
-info['newClientOrderId'] = 2
-res = client.new_order('BTCUSDT', 'SELL', 'MARKET', **info)
-print(res)
-print('-----------------------------------')
+# info = {}
+# info['quantity'] = 0.013
+# info['newClientOrderId'] = 2
+# res = client.new_order('BTCUSDT', 'SELL', 'MARKET', **info)
+# print(res)
+# print('-----------------------------------')
 
-res = client.query_order(symbol='BTCUSDT', origClientOrderId=2)
-print(res)
-print('-----------------------------------')
+# res = client.query_order(symbol='BTCUSDT', origClientOrderId=2)
+# print(res)
+# print('-----------------------------------')
 
-res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
-print(res)
-print('-----------------------------------')
+# res = client.query_order(symbol='BTCUSDT', origClientOrderId=3)
+# print(res)
+# print('-----------------------------------')
 
-res = client.get_all_orders('BTCUSDT')
+# res = client.get_all_orders('BTCUSDT')
+# print(res)
+
+res = client.get_position_risk(symbol='BTCUSDT')
 print(res)

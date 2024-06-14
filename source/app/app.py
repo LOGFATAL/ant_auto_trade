@@ -9,7 +9,7 @@ import common.defines as df
 
 from bn import Client
 from account import User
-from trader import Order
+from trader import Filter
 from trader import Trader
 from indicator import IndCalc
 
@@ -23,6 +23,7 @@ class AntAutoTrade:
         self.cur_price: float = 0.0
         
         self.user: User = None
+        self.filter: Filter = None
         self.client: Client = None
         self.trader: Trader = None
         self.status: df.app_status = df.app_status.stop
@@ -76,12 +77,33 @@ class AntAutoTrade:
 
 
     def FetchData(self) -> None:
+        # fetch exchange info
+        self.FetchExchangeInfo()
+        
         # fetch klines
         self.FetchKlines()
             
         # fetch user data
         res_data = self.client.GetUserData()
         self.user.SetData(res_data)
+        
+    
+    def FetchExchangeInfo(self) -> None:
+        res = self.client.GetExchangeInfo()
+        if res is None or 'symbols' not in res:
+            logger.error('Get exchange info error')
+            exit(0)
+            
+        for info in res['symbols']:
+            if info['symbol'] != self.symbol:
+                continue
+            
+            self.filter = Filter(info['filters'])
+            break
+            
+        if self.filter is None:
+            logger.error(f'Cant find {self.symbol} in filter info')
+            exit(0)
 
 
     def FetchKlines(self) -> None:

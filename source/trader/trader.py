@@ -7,13 +7,29 @@ from config import MixSigConfig
 import common.defines as df
 import trader.static as st
 from .order import Order
+from .filter import Filter
 
 
 class Trader:
     
-    def __init__(self, symbol: str) -> None:
+    def __init__(self, symbol: str, filter: Filter) -> None:
         self.symbol: str = symbol
+        self.filter: Filter = filter
         
+        self.lv: int = 0
+        self.sig: int = 0
+        self.time: int = 0
+        self.balance: float = 0.0
+        self.offset_list: list[float] = []
+        self.amount_list: list[float] = []
+        self.cfg: MixSigConfig.MixSigClass = None
+        
+        self.orders: dict[str, Order] = []
+        self.stop_order: Order = None
+        self.profit_order: Order = None
+        
+        
+    def Deactivate(self) -> None:
         self.lv: int = 0
         self.sig: int = 0
         self.time: int = 0
@@ -42,7 +58,7 @@ class Trader:
         self.CreateOrder(price, df.order_type.MARKET)
         
     
-    def CreateOrder(self, avg_price: float, order_type: df.order_type) -> None:
+    def CreateOrder(self, price: float, order_type: df.order_type) -> None:
         # key: price        -   desc: 委托价格 = 开仓价 * (1 + 偏移比例 * 信号)
         # key: quntity      -   desc: 委托数量 = 金额(本金 * 开仓比例) / 委托价格
         # key: timeInForce  -   desc: 有效方法
@@ -56,25 +72,44 @@ class Trader:
         order.info['newClientOrderId'] = self.GenClientId(order_type)
         if order.type == df.order_type.MARKET:
             # 开仓
-            order.info['quantity'] = (self.balance * amount_rate) / order.info['price']
+            eff_price = self.filter.CalcPrice(price)
+            
+            org_qty = (self.balance * amount_rate) / eff_price
+            eff_qty = self.filter.CalcQuantity(org_qty, True)
+            
+            order.info['quantity'] = eff_qty
             self.orders[order.info['newClientOrderId']] = order
         elif order.type == df.order_type.LIMIT:
             # 补仓
-            order.info['price'] = avg_price * (1 - offset_rate * self.sig)
-            order.info['quantity'] = (self.balance * amount_rate) / order.info['price']
+            org_price = price * (1 - offset_rate * self.sig)
+            eff_price = self.filter.CalcPrice(org_price)
+            
+            org_qty = (self.balance * amount_rate) / order.info['price']
+            eff_qty = self.filter.CalcQuantity(org_qty)
+            
+            order.info['price'] = eff_price
+            order.info['quantity'] = eff_qty
             order.info['timeInForce'] = 'GTC'
             self.orders[order.info['newClientOrderId']] = order
         elif order.type == df.order_type.TAKE_PROFIT:
             # 止盈
+            org_price = price * (1 - self.cfg.profit * self.sig)
+            eff_price = self.filter.CalcPrice(org_price)
+            
             order.side = df.order_side(-self.sig)
-            order.info['price'] = avg_price * (1 - self.cfg.profit * self.sig)
-            order.info['stopPrice'] = order.info['price']
+            order.info['price'] = eff_price
+            order.info['stopPrice'] = eff_price
+            order.info['quantity'] = self.GetTotalExecutedQty()
             self.profit_order = order
         elif order.type == df.order_type.STOP:
             # 止损
+            org_price = price * (1 + self.cfg.profit * 10 * self.sig)
+            eff_price = self.filter.CalcPrice(org_price)
+            
             order.side = df.order_side(-self.sig)
-            order.info['price'] = avg_price * (1 + self.cfg.profit * 10 * self.sig)
-            order.info['stopPrice'] = order.info['price']
+            order.info['price'] = eff_price
+            order.info['stopPrice'] = eff_price
+            order.info['quantity'] = self.GetTotalExecutedQty()
             self.stop_order = order
     
     
@@ -135,11 +170,14 @@ class Trader:
 
 
     def ModifyOrder(self, ap_order: Order) -> None:
-        # 目前只有pp需要修改
+        org_price = ap_order.GetAvgPrice() * (1 - self.offset_list[ap_order.idx] * self.sig)
+        eff_price = self.filter.CalcPrice(org_price)
+        
+        # 目前只有止盈单需要修改
         order = self.profit_order
         order.status = df.order_status.MODIFY
+        order.SetPrice(eff_price)
         order.SetQuantity(ap_order.GetExecutedQty())
-        order.SetPrice(ap_order.GetAvgPrice() * (1 - self.offset_list[ap_order.idx] * self.sig))
         
     
     def GetActionOrders(self) -> list[Order]:
@@ -160,9 +198,20 @@ class Trader:
             break
         
         
+    def GetTotalExecutedQty(self) -> float:
+        tqty = 0.0
+        for order in self.orders.values():
+            if order.status != df.order_status.FILLED:
+                break
+            
+            tqty += order.GetExecutedQty()
+        return self.filter.CalcQuantity(tqty)
+        
+        
     def GenClientId(self, otype: df.order_type) -> str:
         sb = os.getenv('SYMBOL').replace('USDT', '')
         side = 'L' if self.sig == 1 else 'S'
         time_str = utils.GetTimeStrPure(self.time)
         idx = len(self.orders) if otype == df.order_type.LIMIT else 0
         return f'{sb}-{side}={otype}-{time_str}-{idx}'
+    

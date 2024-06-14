@@ -26,6 +26,12 @@ class Client:
 
 
     @expections_handler
+    def GetExchangeInfo(self) -> dict:
+        res = self.client.exchange_info()
+        return res
+    
+
+    @expections_handler
     def GetPostionSide(self) -> int:
         """
         {
@@ -33,8 +39,6 @@ class Client:
         }
         """
         res = self.client.get_position_mode()
-        if len(res) == 0: return -1
-        
         return int(res["dualSidePosition"])
 
 
@@ -47,8 +51,6 @@ class Client:
         }
         """
         res = self.client.change_position_mode(dualSidePosition='false')
-        if len(res) == 0: return False
-        
         return res['msg'] == 'success'
 
 
