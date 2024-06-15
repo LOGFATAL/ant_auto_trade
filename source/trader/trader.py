@@ -44,6 +44,7 @@ class Trader:
         
     
     def Activate(self, lv: int, sig: int, balance: float, price: int) -> None:
+        self.lv = lv
         self.sig = sig
         self.time = time.time()
         self.balance = balance
@@ -197,6 +198,13 @@ class Trader:
         for order in self.orders.values():
             AppendActivate(order)
             break
+        
+        
+    def GetFirstOrder(self) -> Order:
+        if len(self.orders) == 0:
+            return None
+        
+        return list(self.orders.values())[0]
         
         
     def GetTotalExecutedQty(self) -> float:

@@ -9,6 +9,12 @@ def GetTimeStr(time_stamp: int) -> str:
     return time.strftime("%Y/%m/%d %H:%M:%S", time_stamp)
 
 
+def GetTimeStrZh(time_stamp: int) -> str:
+    time_stamp = int(time_stamp // 1000)
+    time_stamp = time.localtime(time_stamp)
+    return time.strftime("%Y年%m月%d日 %H:%M:%S", time_stamp)
+
+
 def GetTimeStrPure(time_stamp: int) -> str:
     time_stamp = int(time_stamp // 1000)
     time_stamp = time.localtime(time_stamp)

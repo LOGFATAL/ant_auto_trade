@@ -19,6 +19,7 @@ class AntAutoTrade:
     
     def __init__(self) -> None:
         self.symbol: str = ''
+        self.leverage: int = 1
         self.cur_price: float = 0.0
         
         self.user: User = None
@@ -32,14 +33,12 @@ class AntAutoTrade:
         
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
+        self.leverage = int(os.getenv('LEVERAGE'))
         self.status = df.app_status.sigcalc
-        
-        # trader
-        self.trader = Trader(self.symbol)
         
         kwargs = {}
         api_key, api_secret = '', ''
-        if os.getenv("TEST_MODE"): 
+        if int(os.getenv("TEST_MODE")): 
             kwargs["base_url"] = os.getenv("TEST_URL")
             api_key = os.getenv('TEST_API_KEY')
             api_secret = os.getenv('TEST_API_SECRET')
@@ -50,6 +49,9 @@ class AntAutoTrade:
         # user & client
         self.user = User(api_key, api_secret)
         self.client = Client(api_key, api_secret, **kwargs)
+        
+        # trader
+        self.trader = Trader(self.symbol)
         
         # klines
         itvs = MixSigConfig().itv.split(',')
@@ -63,19 +65,31 @@ class AntAutoTrade:
 
         self.ind_calcs = self.ind_calcs[::-1]
         
+    
+    def Setup(self) -> None:
+        def SetLeverage() -> None:
+            nonlocal self
+            leverage = self.client.ChangeLeverage(self.symbol, self.leverage)
+            if leverage is None or leverage != self.leverage:
+                logger.error('Set leverage error')
+                exit(0)
         
-    def ChangePositionSide(self) -> None:
-        side = self.client.GetPostionSide()
-        if side is None or side == -1:
-            logger.error('Get position side error')
-            exit(0)
-        if side == 0: return
-        
-        res = self.client.ChangePostionSide()
-        if res is None:
-            logger.error('Change position side error')
-            exit(0)
+        def SetPositionSide() -> None:
+            nonlocal self
+            side = self.client.GetPostionSide()
+            if side is None or side == -1:
+                logger.error('Get position side error')
+                exit(0)
+            if side == 0: return
+            
+            res = self.client.ChangePostionSide()
+            if res is None:
+                logger.error('Set position side error')
+                exit(0)
 
+        SetLeverage()
+        SetPositionSide()
+        
 
     def FetchData(self) -> None:
         # fetch klines
@@ -173,11 +187,20 @@ class AntAutoTrade:
         if res is None:
             logger.error('Cancel all orders error')
             return
-        logger.info(res)
+        
+        self.RecordResult()
         
         self.trader = None
         self.status = df.app_status.sigcalc
         self.FetchUserData()
+        
+    
+    def RecordResult(self) -> None:
+        res = self.client.GetTradesResult()
+        if res is None:
+            logger.error('Get trades result error')
+            return
+        
 
 
     def Run(self) -> None:

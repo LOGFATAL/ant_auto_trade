@@ -7,7 +7,7 @@ class App(AntAutoTrade):
         
     def Launch(self) -> None:
         self.Init()
-        self.ChangePositionSide()
+        self.Setup()
         self.FetchData()
         
         self.Run()
