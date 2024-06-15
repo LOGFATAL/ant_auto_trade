@@ -37,11 +37,12 @@ class PlatDingTalk():
             return
         title = ''
         content = {}
+        short_sb = symbol[:4]
         
         side   = '做多' if sig == 1 else '做空'
         color  = '#0070cd' if sig == 1 else '#ff0000'
         symbol = f'> **产品:** {symbol} <font color={color}>{side}</font>\n\n',
-        qty    = f'> **数量:** {order.GetQuantity()} {symbol[:4]}\n\n'
+        qty    = f'> **数量:** {order.GetQuantity()} {short_sb}\n\n'
         time   = f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         detail = f'> **详情:** 买入价格: {order.GetAvgPrice()}USDT\n\n'
         if order.type == order_type.MARKET:
@@ -54,7 +55,7 @@ class PlatDingTalk():
                 '数量': qty,
                 '时间': time
             }
-            title = f'开仓提醒_{symbol[:4]}_{side[-1]}_{level_tmp[lv]}'
+            title = f'开仓提醒_{short_sb}_{side[-1]}_{level_tmp[lv]}'
         elif order.type == order_type.LIMIT:
             # 补仓提醒
             content = {
@@ -64,13 +65,14 @@ class PlatDingTalk():
                 '数量': qty,
                 '时间': time
             }
-            title = '### **补仓提醒**\n\n'
+            title = f'补仓提醒_{short_sb}_{order.idx}仓'
             
         self.Push(title, ''.join(content.values()))
 
 
     def PushSettlementMessage(self, symbol: str, lv: int, sig: int, profit: float) -> None:
-
+        pass
+    
 
 if __name__ == '__main__':
     webhook = 'https://oapi.dingtalk.com/robot/send?access_token=960945dc5c1e08cb5a8ebf77602437ff712861061f8310f2b9d5ffbe1338c399'
