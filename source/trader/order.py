@@ -68,13 +68,13 @@ class Order:
 
     # befor trade
     def GetPrice(self) -> float:
-        return self.info['price']
+        return float(self.info['price'])
     
     def SetPrice(self, price: float) -> None:
         self.info['price'] = price
     
     def GetQuantity(self) -> float:
-        return self.info['quantity']
+        return float(self.info['quantity'])
     
     def SetQuantity(self, quantity: float) -> None:
         self.info['quantity'] = quantity
@@ -82,7 +82,7 @@ class Order:
     
     # after trade
     def GetAvgPrice(self) -> float:
-        return self.callback_msg['avgPrice']
+        return float(self.callback_msg['avgPrice'])
     
     def GetExecutedQty(self) -> float:
-        return self.callback_msg['executedQty']
+        return float(self.callback_msg['executedQty'])

@@ -1,0 +1,1 @@
+from .ding_talk import PlatDingTalk

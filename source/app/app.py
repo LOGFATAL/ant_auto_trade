@@ -10,6 +10,7 @@ from bn import Client
 from account import User
 from trader import Filter
 from trader import Trader
+from pushplat import PlatDingTalk
 from indicator import IndCalc
 
 from .kline import Kline
@@ -25,6 +26,7 @@ class AntAutoTrade:
         self.user: User = None
         self.client: Client = None
         self.trader: Trader = None
+        self.pushplat: PlatDingTalk = None
         self.status: df.app_status = df.app_status.stop
         
         self.klines: dict[str, Kline] = {}
@@ -49,6 +51,11 @@ class AntAutoTrade:
         # user & client
         self.user = User(api_key, api_secret)
         self.client = Client(api_key, api_secret, **kwargs)
+        
+        # dingtalk
+        dt_secret = os.getenv('DT_SECRET')
+        dt_webhook = os.getenv('DT_WEBHOOK')
+        self.pushplat = PlatDingTalk(dt_secret, dt_webhook)
         
         # trader
         self.trader = Trader(self.symbol)
@@ -87,8 +94,8 @@ class AntAutoTrade:
                 logger.error('Set position side error')
                 exit(0)
 
-        SetLeverage()
         SetPositionSide()
+        SetLeverage()
         
 
     def FetchData(self) -> None:
@@ -154,11 +161,11 @@ class AntAutoTrade:
             lv, sig = calc.Calc(df_list)
             if not lv and not sig:
                 break
-            
+        
         if not lv or not sig: return
         
         self.status = df.app_status.trading
-        self.trader.Activate(lv, sig, self.cur_price)
+        self.trader.Activate(lv, sig, self.user.balance * self.leverage, self.cur_price)
         
         
     def Trading(self) -> None:
@@ -180,7 +187,12 @@ class AntAutoTrade:
                 continue
             
             self.status = self.trader.ConfirmOrder(res)
-        
+            if self.status == df.app_status.error:
+                break
+            
+            if order.status == df.order_status.FILLED:
+                self.pushplat.PushPositionMessage(self.trader, order)
+            
         
     def Statement(self) -> None:
         res = self.client.CancelAllOrders(self.symbol)
@@ -189,18 +201,18 @@ class AntAutoTrade:
             return
         
         self.RecordResult()
-        
-        self.trader = None
-        self.status = df.app_status.sigcalc
         self.FetchUserData()
+        self.trader.Deactivate()
+        self.status = df.app_status.sigcalc
         
     
     def RecordResult(self) -> None:
-        res = self.client.GetTradesResult()
-        if res is None:
+        profit = self.client.GetTradesResult()
+        if profit is None:
             logger.error('Get trades result error')
             return
         
+        self.pushplat.PushPositionMessage(self.trader, profit)
 
 
     def Run(self) -> None:

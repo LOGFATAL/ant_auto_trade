@@ -76,11 +76,12 @@ class Filter(metaclass=Singleton):
     
     
     @classmethod
-    def _Calc(cls, val: float, step: str, min_n: str, max_n: str) -> Decimal:
-        step, min_n, max_n = int(step), Decimal(min_n), Decimal(max_n)
+    def _Calc(cls, val: float, step: str, min_n: str, max_n: str) -> float:
+        val = Decimal(val)
+        step, min_n, max_n = int(step[1::].find("1")), Decimal(min_n), Decimal(max_n)
         
         val = RoundUp(val, step)
-        return Decimal(Clamp(val, min_n, max_n))
+        return float(Clamp(val, min_n, max_n))
     
     
     def CalcPrice(self, price: float) -> float:
@@ -88,6 +89,6 @@ class Filter(metaclass=Singleton):
         return self._Calc(price, step, min_prc, max_prc)
         
         
-    def CalcQuantity(self, quantity: float, is_market: bool) -> float:
+    def CalcQuantity(self, quantity: float, is_market: bool = False) -> float:
         step, min_qty, max_qty = self.GetLotInfo(is_market)
         return self._Calc(quantity, step, min_qty, max_qty)

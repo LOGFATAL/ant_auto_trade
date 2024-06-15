@@ -64,7 +64,7 @@ class Client:
         }
         """
         res = self.client.change_leverage(symbol, leverage)
-        return int(res['maxNotionalValue'])
+        return int(res['leverage'])
     
 
     @expections_handler
@@ -164,24 +164,24 @@ class Client:
             "updateTime": 1566818724722,        // 更新时间
             "workingType": "CONTRACT_PRICE",    // 条件价格触发类型
             "priceProtect": false,              // 是否开启条件单触发保护
-            "priceMatch": "NONE",               //盘口价格下单模式
-            "selfTradePreventionMode": "NONE",  //订单自成交保护模式
-            "goodTillDate": 1693207680000       //订单TIF为GTD时的自动取消时间
+            "priceMatch": "NONE",               // 盘口价格下单模式
+            "selfTradePreventionMode": "NONE",  // 订单自成交保护模式
+            "goodTillDate": 1693207680000       // 订单TIF为GTD时的自动取消时间
         }
         """
-        res = self.client.new_order(order.symbol, order.side, order.type, order.info)
+        res = self.client.new_order(order.symbol, order.side.name, order.type.name, **order.info)
         return res
     
     
     @expections_handler
     def ModifyOrder(self, order: Order) -> dict:
-        res = self.client.modify_order(order.symbol, order.side, order.GetQuantity(), order.GetPrice(), order.id)
+        res = self.client.modify_order(order.symbol, order.side.name, order.GetQuantity(), order.GetPrice(), order.id)
         return res
     
     
     @expections_handler
-    def QueryOrder(self, symbol: str, orderId: int) -> dict:
-        res = self.client.query_order(symbol, orderId)
+    def QueryOrder(self, order: Order) -> dict:
+        res = self.client.query_order(order.symbol, order.id)
         return res
     
     

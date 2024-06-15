@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Root itv="1m,15m">
+    <MixSig id="1" lv="1" sid="10" offset="0.005" profit="0.011">
+      <Ind id="1" name="boll" arg="24"/>
+      <Ind id="2" name="rsi" arg="8"/>
+      <Ind id="3" name="kdj" arg="18"/>
+    </MixSig>
+    <MixSig id="2" lv="2" sid="18" offset="0.003" profit="0.013">
+      <Ind id="1" name="boll" arg="36"/>
+      <Ind id="2" name="rsi" arg="8"/>
+      <Ind id="3" name="kdj" arg="28"/>
+    </MixSig>
+    <!-- <MixSig id="3" lv="3" sid="10" offset="0.005" profit="0.007">
+      <Ind id="1" name="boll" arg="32"/>
+      <Ind id="2" name="rsi" arg="8"/>
+      <Ind id="3" name="kdj" arg="26"/>
+    </MixSig>
+    <MixSig id="4" lv="4" sid="14" offset="0.0035" profit="0.0075">
+      <Ind id="1" name="boll" arg="28"/>
+      <Ind id="2" name="rsi" arg="10"/>
+      <Ind id="3" name="kdj" arg="28"/>
+    </MixSig> -->
+</Root>

@@ -44,27 +44,27 @@ class order_side(Enum):
 
 @unique
 class order_type(Enum):
-    LIMIT       = auto() # 限价单
-    MARKET      = auto() # 市价单
-    STOP        = auto() # 止损限价单
-    TAKE_PROFIT = auto() # 止盈限价单
+    LIMIT               = 'LIMIT'               # 限价单
+    MARKET              = 'MARKET'              # 市价单
+    STOP                = 'STOP'                # 止损限价单
+    TAKE_PROFIT         = 'TAKE_PROFIT'         # 止盈限价单
     
 
 @unique
 class order_status(Enum):
     # custom
-    INIT                = auto() # 初始化
-    MODIFY              = auto() # 修改订单
+    INIT                = 'INIT'                # 初始化
+    MODIFY              = 'MODIFY'              # 修改订单
     
     # system
-    NEW                 = auto() # 新建订单
-    FILLED              = auto() # 全部成交
-    EXPIRED             = auto() # 订单过期(根据timeInForce参数规则)
-    CANCELED            = auto() # 已撤销
-    REJECTED            = auto() # 订单被拒绝
-    PARTIALLY_FILLED    = auto() # 部分成交
-    EXPIRED_IN_MATCH    = auto() # 订单被STP过期
+    NEW                 = 'NEW'                 # 新建订单
+    FILLED              = 'FILLED'              # 全部成交
+    EXPIRED             = 'EXPIRED'             # 订单过期(根据timeInForce参数规则)
+    CANCELED            = 'CANCELED'            # 已撤销
+    REJECTED            = 'REJECTED'            # 订单被拒绝
+    PARTIALLY_FILLED    = 'PARTIALLY_FILLED'    # 部分成交
+    EXPIRED_IN_MATCH    = 'EXPIRED_IN_MATCH'    # 订单被STP过期
     
 
 if __name__ == '__main__':
-    print(ekline.idx)
+    print(order_status('A'))

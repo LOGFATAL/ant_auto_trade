@@ -9,9 +9,9 @@ class User:
         self.api_secret: str = api_secret
 
         # data
-        self._alias: str = ''
-        self._balance: float = 0.0
-        self._available_balance: float = 0.0
+        self.alias: str = ''
+        self.balance: float = 0.0
+        self.available_balance: float = 0.0
         
     def SetData(self, data: dict) -> None:
         if len(data) == 0:
@@ -20,6 +20,6 @@ class User:
         
         self.active = True
         self.alias = data['accountAlias']
-        self.balance = data['balance']
-        self.available_balance = data['availableBalance']
+        self.balance = float(data['balance'])
+        self.available_balance = float(data['availableBalance'])
         

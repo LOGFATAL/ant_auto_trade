@@ -27,7 +27,7 @@ class IndBase:
         if sig_count != len(df_list):
             return 0
         
-        return sig_count[0]
+        return int(sig_list[0])
     
     def Calc(self, df: pd.DataFrame) -> int:
         self.df = df.reset_index(drop=True)

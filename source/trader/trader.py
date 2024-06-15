@@ -24,7 +24,7 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
-        self.orders: dict[str, Order] = []
+        self.orders: dict[str, Order] = {}
         self.stop_order: Order = None
         self.profit_order: Order = None
         
@@ -38,7 +38,7 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
-        self.orders: dict[str, Order] = []
+        self.orders: dict[str, Order] = {}
         self.stop_order: Order = None
         self.profit_order: Order = None
         
@@ -46,13 +46,14 @@ class Trader:
     def Activate(self, lv: int, sig: int, balance: float, price: int) -> None:
         self.lv = lv
         self.sig = sig
-        self.time = time.time()
         self.balance = balance
+        
+        self.time = int(time.time())
         self.filter = Filter()
         
         self.cfg = MixSigConfig().GetItemInfo(lv)
-        self.offset_list = st.GetOffsetProps(self.cfg.sid)
         self.amount_list = st.GetAmountProps(self.cfg.sid)
+        self.offset_list = st.GetOffsetProps(self.cfg.sid, self.cfg.offset)
         if len(self.offset_list) != len(self.amount_list):
             logger.error(f'lv: {lv}, sid: {self.cfg.sid}, profit: {self.cfg.profit}, offset size not equal to amount size')
             return
@@ -64,6 +65,7 @@ class Trader:
         # key: price        -   desc: 委托价格 = 开仓价 * (1 + 偏移比例 * 信号)
         # key: quntity      -   desc: 委托数量 = 金额(本金 * 开仓比例) / 委托价格
         # key: timeInForce  -   desc: 有效方法
+        price = float(price)
         idx = len(self.orders)
         offset_rate = self.offset_list[idx]
         amount_rate = self.amount_list[idx]
@@ -86,7 +88,7 @@ class Trader:
             org_price = price * (1 - offset_rate * self.sig)
             eff_price = self.filter.CalcPrice(org_price)
             
-            org_qty = (self.balance * amount_rate) / order.info['price']
+            org_qty = (self.balance * amount_rate) / eff_price
             eff_qty = self.filter.CalcQuantity(org_qty)
             
             order.info['price'] = eff_price
@@ -152,7 +154,8 @@ class Trader:
             # 创建补仓单
             for _ in range(1, self.cfg.sid):
                 last_order = list(self.orders.values())[-1]
-                self.CreateOrder(last_order.GetAvgPrice(), df.order_type.LIMIT)
+                price = last_order.GetAvgPrice() if last_order.type == df.order_type.MARKET else last_order.GetPrice()
+                self.CreateOrder(price, df.order_type.LIMIT)
         elif order_type == df.order_type.LIMIT:
             # 补仓确认
             # 修改止盈单
@@ -194,10 +197,11 @@ class Trader:
             
         AppendActivate(self.profit_order)
         AppendActivate(self.stop_order)
-        
         for order in self.orders.values():
             AppendActivate(order)
             break
+        
+        return order_list
         
         
     def GetFirstOrder(self) -> Order:
@@ -205,6 +209,26 @@ class Trader:
             return None
         
         return list(self.orders.values())[0]
+    
+    
+    def GetAvgPrice(self) -> float:
+        avg_price = 0.0
+        for order in self.orders.values():
+            if order.status != df.order_status.FILLED:
+                break
+            
+            avg_price += order.GetAvgPrice()
+        return avg_price / len(self.orders)
+    
+    
+    def GetFilledOrderCounts(self) -> int:
+        counts = 0
+        for order in self.orders.values():
+            if order.status != df.order_status.FILLED:
+                break
+            
+            counts += 1
+        return counts
         
         
     def GetTotalExecutedQty(self) -> float:
@@ -218,9 +242,9 @@ class Trader:
         
         
     def GenClientId(self, otype: df.order_type) -> str:
-        sb = os.getenv('SYMBOL').replace('USDT', '')
+        sb = self.symbol.replace('USDT', '')
         side = 'L' if self.sig == 1 else 'S'
         time_str = utils.GetTimeStrPure(self.time)
         idx = len(self.orders) if otype == df.order_type.LIMIT else 0
-        return f'{sb}-{side}={otype}-{time_str}-{idx}'
+        return f'{sb}-{side}-{otype.name}-{time_str}-{idx}'
     

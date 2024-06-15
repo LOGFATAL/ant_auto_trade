@@ -30,6 +30,6 @@ for base_offset in g_offset_prop.keys():
 def GetAmountProps(sid: int) -> None:
     return copy.deepcopy(g_amount_prop[sid])
 
-def GetOffsetProps(sid: int) -> None:
-    offset_prop = [offsets[:sid + 1] for offsets in g_offset_prop.values()]
+def GetOffsetProps(sid: int, offset: float) -> None:
+    offset_prop = g_offset_prop[offset][:sid + 1]
     return copy.deepcopy(offset_prop)
