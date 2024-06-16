@@ -16,7 +16,7 @@ def GetTimeStrZh(time_stamp: int = None) -> str:
     if time_stamp is None:
         time_stamp = int(time.time())
     
-    time_stamp = int(time_stamp // 1000)
+    time_stamp = int(time_stamp)
     time_stamp = time.localtime(time_stamp)
     return time.strftime("%Y年%m月%d日 %H:%M:%S", time_stamp)
 

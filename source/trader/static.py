@@ -12,7 +12,7 @@ g_amount_prop[16] = [0.0140] + [0.0140] * 2 + [0.02100] * 4 + [0.0420] * 6 + [0.
 g_amount_prop[18] = [0.0115] + [0.0115] * 2 + [0.01725] * 4 + [0.0345] * 6 + [0.05175] * 6
 g_amount_prop[20] = [0.0100] + [0.0100] * 2 + [0.01500] * 4 + [0.0300] * 6 + [0.04500] * 8
 
-g_offset_prop: dict[float, list[float]] = {round(i / 10000, 4): [] for i in range(30, 71, 5)}
+g_offset_prop: dict[float, list[float]] = {round(i / 10000, 4): [] for i in range(10, 71, 5)}
 g_offset_prop_keys = list(g_offset_prop.keys())
 for base_offset in g_offset_prop.keys():
     prop_list = g_offset_prop[base_offset]

@@ -179,15 +179,19 @@ class AntAutoTrade:
                 res = self.client.NewOrder(order)
             elif order.status == df.order_status.NEW:
                 res = self.client.QueryOrder(order)
-            elif order.status == df.order_status.MODIFY:
-                res = self.client.ModifyOrder(order)
+            elif order.status == df.order_status.CANCEL:
+                res = self.client.CancelOrder(order)
+                if res is None or not res:
+                    logger.error(f'Cancel order error: {order.idx}')
+                    continue
+                res = self.client.NewOrder(order)
 
             if res is None:
                 logger.error(f'Trading error: {order.idx}, {order.status}')
                 continue
             
             self.status = self.trader.ConfirmOrder(res)
-            if self.status == df.app_status.error:
+            if self.status == df.app_status.error or self.status == df.app_status.statement:
                 break
             
             if order.status == df.order_status.FILLED:

@@ -54,7 +54,7 @@ class order_type(Enum):
 class order_status(Enum):
     # custom
     INIT                = 'INIT'                # 初始化
-    MODIFY              = 'MODIFY'              # 修改订单
+    CANCEL              = 'CANCEL'              # 撤销
     
     # system
     NEW                 = 'NEW'                 # 新建订单

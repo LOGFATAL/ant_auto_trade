@@ -6,10 +6,10 @@ from common import utils
 from common.defines import order_type, order_status
 
 g_lv_tmp = {
-    1 : '🔵',
-    2 : '🟢🟢',
-    3 : '🟠🟠🟠',
-    4 : '🔴🔴🔴🔴',
+    1 : '🟦',
+    2 : '🟩🟩',
+    3 : '🟧🟧🟧',
+    4 : '🟥🟥🟥🟥',
 }
 
 
@@ -34,7 +34,7 @@ class PlatDingTalk():
         color   = '#0070cd' if trader.sig == 1 else '#ff0000'
         time    = f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         qty     = f'> **数量:** {order.GetQuantity()} {sb}\n\n'
-        detail  = f'> **详情:** 买入价格: {order.GetAvgPrice()}USDT\n\n'
+        detail  = f'> **详情:** 买入价格: {order.GetAvgPrice()} USDT\n\n'
         project = f'> **项目:** {trader.symbol} <font color={color}>{side}</font>\n\n'
         if order.type == order_type.MARKET:
             # 开仓提醒
@@ -75,7 +75,7 @@ class PlatDingTalk():
         close_order = trader.profit_order if profit > 0 else trader.stop_order
         content = {
                 '项目': project,
-                '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()}USDT\n\n',
+                '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量: {trader.GetTotalExecutedQty()} {sb}**\n\n',
                 '盈亏': f'> **盈亏: {profit} USDT(已扣除手续费)**\n\n',
                 '统计': f'> **统计: 共计补仓 {trader.GetFilledOrderCounts()} 次**\n\n',

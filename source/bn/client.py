@@ -66,6 +66,12 @@ class Client:
         res = self.client.change_leverage(symbol, leverage)
         return int(res['leverage'])
     
+    
+    @expections_handler
+    def CancelOrder(self, order: Order) -> bool:
+        res = self.client.cancel_order(order.symbol, order.id)
+        return len(res)
+    
 
     @expections_handler
     def CancelAllOrders(self, symbol: str) -> dict:

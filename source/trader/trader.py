@@ -97,9 +97,14 @@ class Trader:
             self.orders[order.info['newClientOrderId']] = order
         elif order.type == df.order_type.TAKE_PROFIT:
             # 止盈
-            org_price = price * (1 - self.cfg.profit * self.sig)
+            # 如果已有止盈单 则此次为取消重新挂单
+            if self.profit_order is not None:
+                order.status = df.order_status.CANCEL
+            
+            org_price = price * (1 + self.cfg.profit * self.sig)
             eff_price = self.filter.CalcPrice(org_price)
             
+            order.idx = 0
             order.side = df.order_side(-self.sig)
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
@@ -107,9 +112,10 @@ class Trader:
             self.profit_order = order
         elif order.type == df.order_type.STOP:
             # 止损
-            org_price = price * (1 + self.cfg.profit * 10 * self.sig)
+            org_price = price * (1 - self.cfg.profit * 10 * self.sig)
             eff_price = self.filter.CalcPrice(org_price)
             
+            order.idx = 0
             order.side = df.order_side(-self.sig)
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
@@ -135,18 +141,24 @@ class Trader:
         "origType": "TRAILING_STOP_MARKET", // 触发前订单类型
         "updateTime": 1566818724722,        // 更新时间
         """
+        order = None
         client_id = msg['clientOrderId']
-        if client_id not in self.orders:
-            logger.error(f'{client_id} not in orders')
+        order_type = df.order_type(msg['type'])
+        if order_type == df.order_type.TAKE_PROFIT:
+            order = self.profit_order
+        elif order_type == df.order_type.STOP:
+            order = self.stop_order
+        elif msg['clientOrderId'] in self.orders:
+            order = self.orders[client_id]
+        else:    
+            logger.error(f'{client_id} not found')
             return df.app_status.error
         
-        order = self.orders[client_id]
         order.Update(msg)
         if order.status == df.order_status.NEW:
             return df.app_status.trading
 
         state = df.app_status.trading
-        order_type = df.order_type(msg['type'])
         if order_type == df.order_type.MARKET:
             # 开仓确认
             # 创建止盈单
@@ -194,12 +206,12 @@ class Trader:
             if order.status == df.order_status.FILLED: return
             
             order_list.append(order)
+            return
             
         AppendActivate(self.profit_order)
         AppendActivate(self.stop_order)
         for order in self.orders.values():
             AppendActivate(order)
-            break
         
         return order_list
         
@@ -239,8 +251,8 @@ class Trader:
             
             tqty += order.GetExecutedQty()
         return self.filter.CalcQuantity(tqty)
-        
-        
+
+
     def GenClientId(self, otype: df.order_type) -> str:
         sb = self.symbol.replace('USDT', '')
         side = 'L' if self.sig == 1 else 'S'

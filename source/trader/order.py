@@ -42,6 +42,10 @@ class Order:
         self.status: df.order_status = df.order_status.INIT # 订单状态
         self.callback_msg: dict = {}
         
+        
+    def __str__(self) -> str:
+        output = f'Order: {self.idx}:\n'
+        
     
     def Update(self, msg: dict) -> None:
         """
