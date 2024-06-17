@@ -25,3 +25,5 @@ class MixSigConfig(BaseConfig):
                 self.id: int = GetVal(cfg.get('@id'))
                 self.name: str = GetVal(cfg.get('@name'))
                 self.arg: int = GetVal(cfg.get('@arg'))
+                self.up: int = GetVal(cfg.get('@up'))
+                self.dn: int = GetVal(cfg.get('@dn'))

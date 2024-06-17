@@ -18,6 +18,7 @@ class Trader:
         self.lv: int = 0
         self.sig: int = 0
         self.time: int = 0
+        self.leverage: int = 1
         self.filter: Filter = None
         self.balance: float = 0.0
         self.offset_list: list[float] = []
@@ -33,6 +34,7 @@ class Trader:
         self.lv: int = 0
         self.sig: int = 0
         self.time: int = 0
+        self.leverage: int = 1
         self.balance: float = 0.0
         self.offset_list: list[float] = []
         self.amount_list: list[float] = []
@@ -43,10 +45,11 @@ class Trader:
         self.profit_order: Order = None
         
     
-    def Activate(self, lv: int, sig: int, balance: float, price: int) -> None:
+    def Activate(self, lv: int, sig: int, balance: float, leverage: int, price: int) -> None:
         self.lv = lv
         self.sig = sig
-        self.balance = balance
+        self.leverage = leverage
+        self.balance = balance * leverage
         
         self.time = int(time.time())
         self.filter = Filter()
@@ -121,6 +124,8 @@ class Trader:
             order.info['stopPrice'] = eff_price
             order.info['quantity'] = self.GetTotalExecutedQty()
             self.stop_order = order
+            
+        logger.info(f'CreateOrder: {order.GetSimple()}')
     
     
     def ConfirmOrder(self, msg: dict) -> df.app_status:
@@ -155,6 +160,7 @@ class Trader:
             return df.app_status.error
         
         order.Update(msg)
+        logger.info(f'ConfirmOrder: {order.GetDetail()}')
         if order.status == df.order_status.NEW:
             return df.app_status.trading
 
@@ -170,8 +176,8 @@ class Trader:
                 self.CreateOrder(price, df.order_type.LIMIT)
         elif order_type == df.order_type.LIMIT:
             # 补仓确认
-            # 修改止盈单
-            self.ModifyOrder(order)
+            # 撤销止盈单 重新挂单
+            self.CreateOrder(msg['avgPrice'], df.order_type.TAKE_PROFIT)
             # 如果是最后一仓 创建止损单
             last_id, last_order = list(self.orders.items())[-1]
             if client_id == last_id:
@@ -186,15 +192,15 @@ class Trader:
         return state
 
 
-    def ModifyOrder(self, ap_order: Order) -> None:
-        org_price = ap_order.GetAvgPrice() * (1 - self.offset_list[ap_order.idx] * self.sig)
-        eff_price = self.filter.CalcPrice(org_price)
+    # def ModifyOrder(self, ap_order: Order) -> None:
+    #     org_price = ap_order.GetAvgPrice() * (1 - self.offset_list[ap_order.idx] * self.sig)
+    #     eff_price = self.filter.CalcPrice(org_price)
         
-        # 目前只有止盈单需要修改
-        order = self.profit_order
-        order.status = df.order_status.MODIFY
-        order.SetPrice(eff_price)
-        order.SetQuantity(ap_order.GetExecutedQty())
+    #     # 目前只有止盈单需要修改
+    #     order = self.profit_order
+    #     order.status = df.order_status.MODIFY
+    #     order.SetPrice(eff_price)
+    #     order.SetQuantity(ap_order.GetExecutedQty())
         
     
     def GetActionOrders(self) -> list[Order]:

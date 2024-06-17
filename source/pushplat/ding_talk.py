@@ -39,7 +39,7 @@ class PlatDingTalk():
         if order.type == order_type.MARKET:
             # 开仓提醒
             content = {
-                '标题': '### **开仓提醒**\n\n',
+                '标题': f'### **开仓提醒{trader.leverage}x**\n\n',
                 '等级': f'> **等级: {g_lv_tmp[trader.lv]}**\n\n',
                 '项目': project,
                 '详情': detail,
@@ -50,6 +50,7 @@ class PlatDingTalk():
         elif order.type == order_type.LIMIT:
             # 补仓提醒
             content = {
+                '标题': f'### **补仓提醒{trader.leverage}x**\n\n',
                 '补仓': f'> **补仓: {order.idx}次**\n\n',
                 '项目': project,
                 '详情': detail,
@@ -74,6 +75,7 @@ class PlatDingTalk():
         
         close_order = trader.profit_order if profit > 0 else trader.stop_order
         content = {
+                '标题': f'### **平仓提醒{trader.leverage}x**\n\n',
                 '项目': project,
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量: {trader.GetTotalExecutedQty()} {sb}**\n\n',
@@ -83,21 +85,3 @@ class PlatDingTalk():
         }
 
         self.Push(title, ''.join(content.values()))
-    
-    
-
-if __name__ == '__main__':
-    webhook = 'https://oapi.dingtalk.com/robot/send?access_token=960945dc5c1e08cb5a8ebf77602437ff712861061f8310f2b9d5ffbe1338c399'
-    secret = 'SECb4299f67cf2c32e4265a9348ebfc2456ccdc61cf07c49db8dbbfe5148e71511f'
-    bot = PlatDingTalk()
-
-    info1 = {
-            'title'     : '### **测试测试**\n\n',
-            'level'     : '> **等级: {}**\n\n',
-            'symbol'    : '> **产品:** {} {}\n\n',
-            'detail'    : '> **详情:** 买入价格: {}USDT\n\n',
-            'quantity'  : '> **数量:** {} DOGE\n\n',
-            'time'      : '> **时间:** {}\n\n',
-            'desc'      : '> **备注:** {}\n\n',
-        }
-    bot.SendMarkDown(info1)

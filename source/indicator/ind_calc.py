@@ -1,3 +1,5 @@
+import os
+
 from .ind_base import *
 from config import MixSigConfig
 from common.defines import eind
@@ -11,17 +13,22 @@ class IndCalc:
         self.lv: int = lv
         self.ind_dict: dict[int, IndBase] = {}
         
+        self.test_mode: bool = bool(os.getenv('TEST_MODE'))
         for elem in cfg.values():
             if elem.name == eind.td.name:
                 self.ind_dict[elem.name] = IndTd({})
-            elif elem.name == eind.rsi.name:
-                self.ind_dict[elem.name] = IndBbands({'len': elem.arg, 'std': 2})
-            elif elem.name == eind.kdj.name:
-                self.ind_dict[elem.name] = IndRsi({'len': elem.arg, 'up' : 70, 'low': 30})
             elif elem.name == eind.boll.name:
-                self.ind_dict[elem.name] = IndKdj({'len': elem.arg, 'sig': 2, 'up' : 80, 'low': 20})
+                self.ind_dict[elem.name] = IndBbands({'len': elem.arg, 'std': 2})
+            elif elem.name == eind.rsi.name:
+                self.ind_dict[elem.name] = IndRsi({'len': elem.arg, 'up' : elem.up, 'dn': elem.dn})
+            elif elem.name == eind.kdj.name:
+                self.ind_dict[elem.name] = IndKdj({'len': elem.arg, 'up' : elem.up, 'dn': elem.dn})
+                
                 
     def Calc(self, df_list: list) -> tuple[int, int]:
+        if self.test_mode:
+            return self.TestCalc(self, df_list)
+        
         sig_dict: dict[int, int] = {}
         for key, elem in self.ind_dict.items():
             sig_dict[key] = elem.Run(df_list)
@@ -39,4 +46,17 @@ class IndCalc:
         level = int(level - 2)
         return level, signal
             
+    
+    def TestCalc(self, df_list: list) -> tuple[int, int]:
+        sig_dict: dict[int, int] = {}
+        for key, elem in self.ind_dict.items():
+            sig_dict[key] = elem.Run(df_list)
+
+        bullish = abs(sum(val for val in sig_dict.values() if val > 0))
+        bearish = abs(sum(val for val in sig_dict.values() if val < 0))
+        if bullish == bearish: return 0, 0
         
+        level, signal = (bullish, 1) if bullish > bearish else (bearish, -1)
+        if level > 2 or level == 0: return 0, 0
+        
+        return level, signal

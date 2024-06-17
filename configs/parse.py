@@ -5,7 +5,7 @@ from collections import ChainMap
 
 import xmltodict
 
-g_path = '../tables/'
+g_path = r'F:\PUG\GAC\ant_auto_trade\configs'
 
 # 基础类型判断
 def BasicTypeCheck(data):

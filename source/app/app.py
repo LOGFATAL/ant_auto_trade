@@ -165,7 +165,7 @@ class AntAutoTrade:
         if not lv or not sig: return
         
         self.status = df.app_status.trading
-        self.trader.Activate(lv, sig, self.user.balance * self.leverage, self.cur_price)
+        self.trader.Activate(lv, sig, self.user.balance, self.leverage, self.cur_price)
         
         
     def Trading(self) -> None:
@@ -177,14 +177,18 @@ class AntAutoTrade:
         for order in self.trader.GetActionOrders():
             if order.status == df.order_status.INIT:
                 res = self.client.NewOrder(order)
-            elif order.status == df.order_status.NEW:
+                logger.info(f'New order: {order.GetSimple()}')
+            elif order.status == df.order_status.NEW or \
+                 order.status == df.order_status.PARTIALLY_FILLED:
                 res = self.client.QueryOrder(order)
+                logger.info(f'Query order: {order.GetSimple()}')
             elif order.status == df.order_status.CANCEL:
                 res = self.client.CancelOrder(order)
                 if res is None or not res:
                     logger.error(f'Cancel order error: {order.idx}')
                     continue
                 res = self.client.NewOrder(order)
+                logger.info(f'Cancel&New order: {order.GetSimple()}')
 
             if res is None:
                 logger.error(f'Trading error: {order.idx}, {order.status}')

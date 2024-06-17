@@ -42,9 +42,11 @@ class Order:
         self.status: df.order_status = df.order_status.INIT # 订单状态
         self.callback_msg: dict = {}
         
+    def GetSimple(self) -> str:
+        return f'Order: {self.idx}-{self.side.name}-{self.type.name}-{self.status.name}\n'
         
-    def __str__(self) -> str:
-        output = f'Order: {self.idx}:\n'
+    def GetDetail(self) -> str:
+        return f'{self.GetSimple()} MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}\n'
         
     
     def Update(self, msg: dict) -> None:

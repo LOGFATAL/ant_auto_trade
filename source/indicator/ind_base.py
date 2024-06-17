@@ -97,7 +97,7 @@ class IndRsi(IndBase):
     def CalcSig(self) -> None:
         df = self.df
         df.loc[df['rsi'] >= self.args['up'], 'signal'] = -1
-        df.loc[df['rsi'] <= self.args['low'], 'signal'] = 1
+        df.loc[df['rsi'] <= self.args['dn'], 'signal'] = 1
 
 
 class IndKdj(IndBase):
@@ -112,13 +112,13 @@ class IndKdj(IndBase):
 
     def CalcInd(self) -> None:
         df = self.df
-        res = ta.kdj(df['high'], df['low'], df['close'], self.args['len'], self.args['sig'])
+        res = ta.kdj(df['high'], df['low'], df['close'], self.args['len'])
         df['k'] = res[res.columns[0]]
 
     def CalcSig(self) -> None:
         df = self.df
         df.loc[df['k'] >= self.args['up'], 'signal'] = -1
-        df.loc[df['k'] <= self.args['low'], 'signal'] = 1
+        df.loc[df['k'] <= self.args['dn'], 'signal'] = 1
 
 
 class IndTd(IndBase):
