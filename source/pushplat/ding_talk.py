@@ -1,3 +1,4 @@
+from binance.error import ClientError, ServerError
 from dingtalkchatbot.chatbot import DingtalkChatbot
 
 from trader import Order
@@ -18,10 +19,15 @@ class PlatDingTalk():
     def __init__(self, secret: str, webhook: str):
         self.bot = DingtalkChatbot(webhook, secret=secret, pc_slide=True)
         
-    
     def Push(self, title: str, content: str) -> None:
         self.bot.send_markdown(title, content)
     
+    def GetProjectStr(self, sig: int, symbol: str, leverage: int) -> str:
+        side    = '做多' if sig == 1 else '做空'
+        color   = '#0070cd' if sig == 1 else '#ff0000'
+        project = f'> **项目:** {symbol} {leverage}x <font color={color}>{side}</font>\n\n'
+        return project
+
 
     def PushPositionMessage(self, trader: Trader, order: Order) -> None:
         if order.status != order_status.FILLED:
@@ -31,17 +37,15 @@ class PlatDingTalk():
         sb = trader.symbol.replace('USDT', '')
         
         side    = '做多' if trader.sig == 1 else '做空'
-        color   = '#0070cd' if trader.sig == 1 else '#ff0000'
         time    = f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         qty     = f'> **数量:** {order.GetQuantity()} {sb}\n\n'
         detail  = f'> **详情:** 买入价格: {order.GetAvgPrice()} USDT\n\n'
-        project = f'> **项目:** {trader.symbol} {trader.leverage}x <font color={color}>{side}</font>\n\n'
         if order.type == order_type.MARKET:
             # 开仓提醒
             content = {
                 '标题': f'### **开仓提醒**\n\n',
                 '等级': f'> **等级:** {g_lv_tmp[trader.lv]}\n\n',
-                '项目': project,
+                '项目': self.GetProjectStr(),
                 '详情': detail,
                 '数量': qty,
                 '时间': time
@@ -52,7 +56,7 @@ class PlatDingTalk():
             content = {
                 '标题': f'### **补仓提醒**\n\n',
                 '补仓': f'> **补仓:** {order.idx}次\n\n',
-                '项目': project,
+                '项目': self.GetProjectStr(),
                 '详情': detail,
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
@@ -69,14 +73,10 @@ class PlatDingTalk():
         side = '多' if trader.sig == 1 else '空'
         title = f'平仓提醒_{sb}_{side}_{g_lv_tmp[trader.lv]}'
         
-        side   = '做多' if trader.sig == 1 else '做空'
-        color  = '#0070cd' if trader.sig == 1 else '#ff0000'
-        project = f'> **项目:** {trader.symbol} {trader.leverage}x <font color={color}>{side}</font>\n\n'
-        
         close_order = trader.profit_order if profit > 0 else trader.stop_order
         content = {
                 '标题': f'### **平仓提醒**\n\n',
-                '项目': project,
+                '项目': self.GetProjectStr(),
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.4f} USDT(已扣除手续费)\n\n',
@@ -84,4 +84,31 @@ class PlatDingTalk():
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
 
+        self.Push(title, ''.join(content.values()))
+
+
+    def PushErrorMessage(self, trader: Trader, e) -> None:
+        if isinstance(e, ClientError):
+            cerr: ClientError = e
+            code = cerr.error_code
+            status = cerr.status_code
+            message = cerr.error_message
+        elif isinstance(e, ServerError):
+            serr: ServerError = e
+            code = serr.args
+            status = serr.status_code
+            message = serr.message
+        
+        content = {
+                '标题'  : f'### **错误提醒**\n\n',
+                '项目'  : self.GetProjectStr(),
+                '类型'  : f'> **类型:** {e.__class__.__name__}\n\n',
+                '状态码': f'> **状态码:** {status}\n\n',
+                '错误码': f'> **错误码:** {code}\n\n',
+                '详情'  : f'> **详情:** {message}\n\n',
+                '时间'  : f'> **时间:** {utils.GetTimeStrZh()}\n\n',
+                '备注'  : f'> **备注:** 请判断是否需要人为介入\n\n',
+        }
+
+        title = f'错误提醒_{trader.symbol}_{trader.lv}'
         self.Push(title, ''.join(content.values()))

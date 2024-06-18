@@ -1,5 +1,6 @@
-from decimal import Decimal
+def ca(s):
+    s: str = s
+    s = s.split(';')
+    print(s)
 
-a = Decimal(0.5660000000000001)
-print(a)
-print(float(a))
+ca('1;23;4;5;66;')

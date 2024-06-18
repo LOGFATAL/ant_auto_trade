@@ -48,6 +48,7 @@ class order_type(Enum):
     MARKET              = 'MARKET'              # 市价单
     STOP                = 'STOP'                # 止损限价单
     TAKE_PROFIT         = 'TAKE_PROFIT'         # 止盈限价单
+    REVERSE_MARKET      = 'REVERSE_MARKET'      # 反向市价单
     
 
 @unique

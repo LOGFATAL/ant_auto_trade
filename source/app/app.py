@@ -1,12 +1,14 @@
 import os
 import time
 import pandas as pd
+from binance.error import ClientError, ServerError
 
 from common import logger
 from config import MixSigConfig
 import common.defines as df
 
 from bn import Client
+from bn import ErrorHandler
 from account import User
 from trader import Filter
 from trader import Trader
@@ -14,6 +16,7 @@ from pushplat import PlatDingTalk
 from indicator import IndCalc
 
 from .kline import Kline
+from ..bn.error import ErrorHandler
 
 
 class AntAutoTrade:
@@ -27,6 +30,7 @@ class AntAutoTrade:
         self.client: Client = None
         self.trader: Trader = None
         self.pushplat: PlatDingTalk = None
+        self.error_handler: ErrorHandler = None
         self.status: df.app_status = df.app_status.stop
         
         self.klines: dict[str, Kline] = {}
@@ -59,6 +63,9 @@ class AntAutoTrade:
         
         # trader
         self.trader = Trader(self.symbol)
+        
+        # error handler
+        self.error_handler = ErrorHandler(self)
         
         # klines
         itvs = MixSigConfig().itv.split(',')
@@ -176,13 +183,14 @@ class AntAutoTrade:
         res = {}
         for order in self.trader.GetActionOrders():
             if order.status == df.order_status.INIT:
+                opt = 'New'
                 res = self.client.NewOrder(order)
-                logger.info(f'New order: {order.GetSimple()}')
             elif order.status == df.order_status.NEW or \
                  order.status == df.order_status.PARTIALLY_FILLED:
+                opt = 'Query'
                 res = self.client.QueryOrder(order)
-                logger.info(f'Query order: {order.GetSimple()}')
             elif order.status == df.order_status.CANCEL:
+                opt = 'Cancel & New'
                 res = self.client.CancelOrder(order)
                 if res is None or not res:
                     logger.error(f'Cancel order error: {order.idx}')
@@ -190,8 +198,8 @@ class AntAutoTrade:
                 
                 time.sleep(1)
                 res = self.client.NewOrder(order)
-                logger.info(f'Cancel&New order: {order.GetSimple()}')
 
+            logger.info(f'Trading Opt {opt}: {order.GetSimple()}')
             if res is None:
                 logger.error(f'Trading error: {order.idx}, {order.status}')
                 continue
@@ -217,10 +225,15 @@ class AntAutoTrade:
         
     
     def RecordResult(self) -> None:
-        profit = self.client.GetTradesResult(self.symbol, self.trader.time * 1000)
-        if profit is None:
+        res = self.client.GetTradesResult(self.symbol, self.trader.time * 1000)
+        if res is None:
             logger.error('Get trades result error')
             return
+        
+        tax, profit = 0.0, 0.0
+        for info in res:
+            tax += float(info['commission'])
+            profit += float(info['realizedPnl'])
         
         self.pushplat.PushSettlementMessage(self.trader, profit)
 

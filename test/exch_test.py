@@ -29,12 +29,9 @@ client = UMFutures("5501eff1e40d90d04c1d9ee3131c0fa155dec60fc03f1d89283693dd3811
 # res = client.balance()
 # res = client.klines('DOGEUSDT', '1d', limit=10)
 import time
-a = int(time.time()) * 1000
+# a = int(time.time()) * 1000
 # res = client.get_account_trades('ETHUSDT', startTime=1718634740477)
-res = client.get_account_trades('ETHUSDT', fromId=128062278)
-a = 1
-1718635915000
-1718634740477
+# res = client.get_account_trades('ETHUSDT', fromId=128062278)
 # @expections_handler
 # def Query() -> dict:
 #     res = client.query_order(symbol='DOGEUSDT', orderId=123456789)
@@ -56,18 +53,36 @@ a = 1
 # print(res)
 # print('-----------------------------------')
 
-# res = client.query_order(symbol='BTCUSDT', origClientOrderId=1)
-# # res = client.exchange_info()
-# print(res)
-# print('-----------------------------------')
+res = client.query_order(symbol='ETHUSDT', origClientOrderId=2)
+# res = client.exchange_info()
+print(res)
+print('-----------------------------------')
+info = {}
+info['quantity'] = 0.241
+info['newClientOrderId'] = 1
+res = client.new_order('ETHUSDT', 'BUY', 'MARKET', **info)
+print(res)
+print('-----------------------------------')
+
+time.sleep(5)
+
+info = {}
+info['quantity'] = 0.441
+info['reduceOnly'] = 'true'
+info['newClientOrderId'] = 2
+res = client.new_order('ETHUSDT', 'SELL', 'MARKET', **info)
+print(res)
+print('-----------------------------------')
+
 
 # info = {}
-# info['quantity'] = 0.019
-# info['price'] = 68400
-# info['stopPrice'] = 68400
+# info['quantity'] = 9999
+# info['price'] = 3550.31
+# info['reduceOnly'] = 'true'
+# info['stopPrice'] = 3550.31
 # info['timeInForce'] = 'GTC'
-# info['newClientOrderId'] = 3
-# res = client.new_order('BTCUSDT', 'BUY', 'STOP', **info)
+# info['newClientOrderId'] = 4
+# res = client.new_order('ETHUSDT', 'SELL', 'STOP', **info)
 # print(res)
 # print('-----------------------------------')
 
@@ -76,16 +91,12 @@ a = 1
 # print('-----------------------------------')
 
 
-# info = {}
-# info['quantity'] = 36
-# info['newClientOrderId'] = 1
-# res = client.new_order('DOGEUSDT', 'SELL', 'MARKET', **info)
-# print(res)
-# print('-----------------------------------')
+while True:
+    res = client.query_order(symbol='ETHUSDT', origClientOrderId=4)
+    print(res)
+    print('-----------------------------------')
 
-res = client.query_order(symbol='DOGEUSDT', origClientOrderId=1)
-print(res)
-print('-----------------------------------')
+    time.sleep(1)
 
 # res = client.query_order(symbol='BTCUSDT', origClientOrderId=3)
 # print(res)

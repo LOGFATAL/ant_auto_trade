@@ -4,18 +4,19 @@ from binance.error import ClientError, ServerError
 
 from common import logger
 from trader import Order
-
+from . import ErrorHandler
 
 def expections_handler(func: callable) -> callable:
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except ClientError as e:
-            logger.error(f'{func.__name__}: ClientError {e.status_code}, ecode: {e.error_code}, emsg: {e.error_message}')
+            ErrorHandler().Handle(func.__name__, e, **kwargs)
         except ServerError as e:
-            logger.error(f'{func.__name__}: ServerError {e.status_code}, eargs: {e.args}, emsg: {e.message}')
+            ErrorHandler().Handle(func.__name__, e, **kwargs)
         except Exception as e:
-            logger.error(f'{func.__name__}: OtherError {e}')
+            ErrorHandler().Handle(func.__name__, e, **kwargs)
+    
     return wrapper
 
 
@@ -69,7 +70,7 @@ class Client:
     
     @expections_handler
     def CancelOrder(self, order: Order) -> bool:
-        res = self.client.cancel_order(order.symbol, origClientOrderId=order.GetNewClientId())
+        res = self.client.cancel_order(order.symbol, origClientOrderId=order.cid)
         return len(res)
     
 
@@ -86,7 +87,7 @@ class Client:
     
     
     @expections_handler
-    def GetTradesResult(self, symbol: str, stime: int) -> float:
+    def GetTradesResult(self, symbol: str, stime: int) -> dict:
         """
         [
             {
@@ -108,13 +109,7 @@ class Client:
         ]
         """
         res = self.client.get_account_trades(symbol, startTime=stime)
-        
-        tax, profit = 0.0, 0.0
-        for info in res:
-            tax += float(info['commission'])
-            profit += float(info['realizedPnl'])
-        
-        return profit - tax
+        return res
 
 
     @expections_handler

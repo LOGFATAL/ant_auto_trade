@@ -36,6 +36,7 @@ class Order:
         
         # message value
         self.id: int = 0                                    # 订单号
+        self.cid: str = ''                                  # 用户自定义的订单号
         self.info: dict = {}                                # 请求兼计算信息
         self.side: df.order_side = None                     # 买卖方向
         self.type: df.order_type = None                     # 订单类型
@@ -73,9 +74,6 @@ class Order:
 
 
     # befor trade
-    def GetNewClientId(self) -> str:
-        return self.info['newClientOrderId']
-    
     def GetPrice(self) -> float:
         return float(self.info['price'])
     
