@@ -69,7 +69,7 @@ class Client:
     
     @expections_handler
     def CancelOrder(self, order: Order) -> bool:
-        res = self.client.cancel_order(order.symbol, order.id)
+        res = self.client.cancel_order(order.symbol, origClientOrderId=order.GetNewClientId())
         return len(res)
     
 
@@ -86,7 +86,7 @@ class Client:
     
     
     @expections_handler
-    def GetTradesResult(self, symbol: str, from_id: int) -> float:
+    def GetTradesResult(self, symbol: str, stime: int) -> float:
         """
         [
             {
@@ -107,7 +107,7 @@ class Client:
             }
         ]
         """
-        res = self.client.get_account_trades(symbol, fromId=from_id)
+        res = self.client.get_account_trades(symbol, startTime=stime)
         
         tax, profit = 0.0, 0.0
         for info in res:

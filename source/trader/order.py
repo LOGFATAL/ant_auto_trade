@@ -43,10 +43,10 @@ class Order:
         self.callback_msg: dict = {}
         
     def GetSimple(self) -> str:
-        return f'Order: {self.idx}-{self.side.name}-{self.type.name}-{self.status.name}\n'
+        return f'Order: {self.idx}-{self.side.name}-{self.type.name}-{self.status.name}'
         
     def GetDetail(self) -> str:
-        return f'{self.GetSimple()} MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}\n'
+        return f'{self.GetSimple()}\n MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'
         
     
     def Update(self, msg: dict) -> None:
@@ -73,6 +73,9 @@ class Order:
 
 
     # befor trade
+    def GetNewClientId(self) -> str:
+        return self.info['newClientOrderId']
+    
     def GetPrice(self) -> float:
         return float(self.info['price'])
     

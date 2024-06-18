@@ -187,6 +187,8 @@ class AntAutoTrade:
                 if res is None or not res:
                     logger.error(f'Cancel order error: {order.idx}')
                     continue
+                
+                time.sleep(1)
                 res = self.client.NewOrder(order)
                 logger.info(f'Cancel&New order: {order.GetSimple()}')
 
@@ -215,12 +217,12 @@ class AntAutoTrade:
         
     
     def RecordResult(self) -> None:
-        profit = self.client.GetTradesResult()
+        profit = self.client.GetTradesResult(self.symbol, self.trader.time * 1000)
         if profit is None:
             logger.error('Get trades result error')
             return
         
-        self.pushplat.PushPositionMessage(self.trader, profit)
+        self.pushplat.PushSettlementMessage(self.trader, profit)
 
 
     def Run(self) -> None:

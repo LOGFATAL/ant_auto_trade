@@ -148,7 +148,7 @@ class Trader:
         """
         order = None
         client_id = msg['clientOrderId']
-        order_type = df.order_type(msg['type'])
+        order_type = df.order_type(msg['origType'])
         if order_type == df.order_type.TAKE_PROFIT:
             order = self.profit_order
         elif order_type == df.order_type.STOP:
@@ -160,8 +160,8 @@ class Trader:
             return df.app_status.error
         
         order.Update(msg)
-        logger.info(f'ConfirmOrder: {order.GetDetail()}')
-        if order.status == df.order_status.NEW:
+        logger.info(f'ConfirmOrder: {order.GetSimple()}')
+        if order.status == df.order_status.NEW or order.status == df.order_status.PARTIALLY_FILLED:
             return df.app_status.trading
 
         state = df.app_status.trading
@@ -206,20 +206,29 @@ class Trader:
     def GetActionOrders(self) -> list[Order]:
         order_list = []
         
-        def AppendActivate(order: Order) -> None:
+        def AppendActivate(order: Order) -> bool:
             nonlocal order_list
-            if order is None: return
-            if order.status == df.order_status.FILLED: return
+            if order is None: return False
+            if order.status == df.order_status.FILLED: return False
             
             order_list.append(order)
-            return
+            return True
             
         AppendActivate(self.profit_order)
         AppendActivate(self.stop_order)
         for order in self.orders.values():
-            AppendActivate(order)
+            res = AppendActivate(order)
+            if not res: continue
+            if order.status == df.order_status.INIT: continue
+            
+            break
         
         return order_list
+    
+    
+    def GetFromId(self) -> str:
+        order = self.GetFirstOrder()
+        return order.id
         
         
     def GetFirstOrder(self) -> Order:
@@ -230,13 +239,13 @@ class Trader:
     
     
     def GetAvgPrice(self) -> float:
-        avg_price = 0.0
+        avg_price = []
         for order in self.orders.values():
             if order.status != df.order_status.FILLED:
                 break
             
-            avg_price += order.GetAvgPrice()
-        return avg_price / len(self.orders)
+            avg_price.append(order.GetAvgPrice())
+        return sum(avg_price) / len(avg_price)
     
     
     def GetFilledOrderCounts(self) -> int:
@@ -256,6 +265,7 @@ class Trader:
                 break
             
             tqty += order.GetExecutedQty()
+        logger.info(f"GetTotalExecutedQty: {tqty} calc {self.filter.CalcQuantity(tqty)}")
         return self.filter.CalcQuantity(tqty)
 
 

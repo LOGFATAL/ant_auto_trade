@@ -9,6 +9,8 @@ from common.singleton import Singleton
 
 
 def GetVal(val: str):
+    if val is None: val = ''
+    
     if bool(re.match(r'^[\+\-]?\d+$', val)):
         return int(val)
     elif bool(re.match(r'^[\+\-]?\d*\.\d+$', val)):

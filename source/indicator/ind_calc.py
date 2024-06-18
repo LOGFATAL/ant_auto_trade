@@ -27,7 +27,7 @@ class IndCalc:
                 
     def Calc(self, df_list: list) -> tuple[int, int]:
         if self.test_mode:
-            return self.TestCalc(self, df_list)
+            return self.TestCalc(df_list)
         
         sig_dict: dict[int, int] = {}
         for key, elem in self.ind_dict.items():
