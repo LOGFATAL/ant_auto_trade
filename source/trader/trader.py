@@ -118,11 +118,9 @@ class Trader:
             order.side = df.order_side(-self.sig)
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
-            
-            if self.profit_order is None:
-                order.info['reduceOnly'] = 'true'
-                order.info['quantity'] = self.GetTotalExecutedQty(True)
-            else:
+            order.info['reduceOnly'] = 'true'
+            order.info['quantity'] = self.GetTotalOriginalQty()
+            if self.profit_order is not None:
                 # 如果已有止盈单 则此次为取消重新挂单
                 order.status = df.order_status.CANCEL
             
@@ -137,7 +135,7 @@ class Trader:
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalExecutedQty(True)
+            order.info['quantity'] = self.GetTotalOriginalQty()
             self.stop_order = order
         elif order.type == df.order_type.REVERSE_MARKET:
             # 反向市价单 容错平仓
@@ -146,11 +144,11 @@ class Trader:
             order.side = df.order_side(-self.sig)
             order.info.clear()
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalExecutedQty(True)
+            order.info['quantity'] = self.GetTotalOriginalQty()
             order.status = df.order_status.INIT
             self.revese_order = order
 
-        logger.info(f'CreateOrder: {order.GetSimple()}')
+        logger.info(f'CreateOrder: \t{order.GetSimple()}')
     
     
     def ConfirmOrder(self, msg: dict) -> df.app_status:
@@ -192,7 +190,7 @@ class Trader:
             return df.app_status.error
         
         order.Update(msg)
-        logger.info(f'ConfirmOrder: {order.GetSimple()}')
+        logger.info(f'ConfirmOrder:\t{order.GetSimple()}')
         if order.status == df.order_status.NEW or \
            order.status == df.order_status.PARTIALLY_FILLED:
             return df.app_status.trading
@@ -210,7 +208,7 @@ class Trader:
         elif order.type == df.order_type.LIMIT:
             # 补仓确认
             # 撤销止盈单 重新挂单
-            self.CreateOrder(msg['avgPrice'], df.order_type.TAKE_PROFIT)
+            self.CreateOrder(self.GetAvgPrice(), df.order_type.TAKE_PROFIT)
             # 如果是最后一仓 创建止损单
             last_id, last_order = list(self.orders.items())[-1]
             if client_id == last_id:
@@ -226,7 +224,7 @@ class Trader:
 
     def ReverseOpenOrder(self, order: Order) -> None:
         logger.info(f'ReverseOpenOrder: {order.GetSimple()}')
-        if order.type != df.order_type.STOP or order.type != df.order_type.TAKE_PROFIT:
+        if order.type != df.order_type.STOP and order.type != df.order_type.TAKE_PROFIT:
             return
         
         self.CreateOrder(0, df.order_type.REVERSE_MARKET)
@@ -254,14 +252,15 @@ class Trader:
             order_list.append(order)
             return True
             
+        AppendActivate(self.revese_order)
         AppendActivate(self.profit_order)
         AppendActivate(self.stop_order)
         for order in self.orders.values():
             res = AppendActivate(order)
-            if not res: continue
-            if order.status == df.order_status.INIT: continue
+            # if not res: continue
+            # if order.status == df.order_status.INIT: continue
             
-            break
+            # break
         
         return order_list
         
@@ -283,6 +282,10 @@ class Trader:
         return sum(avg_price) / len(avg_price)
     
     
+    def GetOrderTime(self) -> int:
+        return utils.ConvertTime(int(time.time()) - self.time)
+    
+    
     def GetFilledOrderCounts(self) -> int:
         counts = 0
         for order in self.orders.values():
@@ -291,12 +294,19 @@ class Trader:
             
             counts += 1
         return counts
-        
-        
-    def GetTotalExecutedQty(self, all: bool = False) -> float:
+    
+    
+    def GetTotalOriginalQty(self) -> float:
         tqty = 0.0
         for order in self.orders.values():
-            if not all and order.status != df.order_status.FILLED:
+            tqty += order.GetQuantity()
+        return self.filter.CalcQuantity(tqty)
+    
+        
+    def GetTotalExecutedQty(self) -> float:
+        tqty = 0.0
+        for order in self.orders.values():
+            if order.status != df.order_status.FILLED:
                 break
             
             tqty += order.GetExecutedQty()

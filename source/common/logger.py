@@ -62,11 +62,11 @@ handler.setFormatter(formatter)
 # 加载文件到logger对象中
 logger.addHandler(handler)
 
-if platform.system() == 'Windows':
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(logging.DEBUG)
-    console_handler.setFormatter(formatter)
-    logger.addHandler(console_handler)
+# if platform.system() == 'Windows':
+#     console_handler = logging.StreamHandler()
+#     console_handler.setLevel(logging.DEBUG)
+#     console_handler.setFormatter(formatter)
+#     logger.addHandler(console_handler)
 
 if __name__ == "__main__":
     logger.debug('----调试信息 [debug]------')

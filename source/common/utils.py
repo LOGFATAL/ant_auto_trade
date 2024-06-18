@@ -1,6 +1,5 @@
 import os
 import time
-import json
 
 
 def GetTimeStr(time_stamp: int = None) -> str:
@@ -28,6 +27,20 @@ def GetTimeStrPure(time_stamp: int = None) -> str:
     time_stamp = int(time_stamp // 1000)
     time_stamp = time.localtime(time_stamp)
     return time.strftime("%Y%m%d%H%M%S", time_stamp)
+
+
+def ConvertTime(vals: int) -> str:
+    # 计算小时、分钟、秒
+    h, vals = divmod(vals, 3600)
+    m, vals = divmod(vals, 60)
+    s, vals = divmod(vals, 1)
+    # 构建可读的时间格式
+    if h > 0:
+        return f"{int(h)}小时{int(m)}分{int(s)}秒"
+    elif m > 0:
+        return f"{int(m)}分{int(s)}秒"
+    elif s > 0:
+        return f"{int(s)}秒"
 
 
 def GetRootPath() -> str:

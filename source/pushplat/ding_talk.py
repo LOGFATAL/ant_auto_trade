@@ -40,12 +40,13 @@ class PlatDingTalk():
         time    = f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         qty     = f'> **数量:** {order.GetQuantity()} {sb}\n\n'
         detail  = f'> **详情:** 买入价格: {order.GetAvgPrice()} USDT\n\n'
+        project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         if order.type == order_type.MARKET:
             # 开仓提醒
             content = {
                 '标题': f'### **开仓提醒**\n\n',
                 '等级': f'> **等级:** {g_lv_tmp[trader.lv]}\n\n',
-                '项目': self.GetProjectStr(),
+                '项目': project,
                 '详情': detail,
                 '数量': qty,
                 '时间': time
@@ -56,7 +57,7 @@ class PlatDingTalk():
             content = {
                 '标题': f'### **补仓提醒**\n\n',
                 '补仓': f'> **补仓:** {order.idx}次\n\n',
-                '项目': self.GetProjectStr(),
+                '项目': project,
                 '详情': detail,
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
@@ -72,15 +73,23 @@ class PlatDingTalk():
         sb = trader.symbol.replace('USDT', '')
         side = '多' if trader.sig == 1 else '空'
         title = f'平仓提醒_{sb}_{side}_{g_lv_tmp[trader.lv]}'
+        project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
+        order_time = f'时长 {trader.GetOrderTime()}'
+        order_counts = f'补仓 {trader.GetFilledOrderCounts() - 1} 次'
         
-        close_order = trader.profit_order if profit > 0 else trader.stop_order
+        if trader.revese_order and profit > 0:
+            close_order = trader.revese_order
+        elif trader.profit_order and profit > 0:
+            close_order = trader.profit_order
+        elif trader.stop_order and profit < 0:
+            close_order = trader.stop_order
         content = {
                 '标题': f'### **平仓提醒**\n\n',
-                '项目': self.GetProjectStr(),
+                '项目': project,
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.4f} USDT(已扣除手续费)\n\n',
-                '统计': f'> **统计:** 共计补仓 {trader.GetFilledOrderCounts()} 次\n\n',
+                '统计': f'> **统计:** {order_time} {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
 
@@ -99,12 +108,11 @@ class PlatDingTalk():
             status = serr.status_code
             message = serr.message
         
+        project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         content = {
                 '标题'  : f'### **错误提醒**\n\n',
-                '项目'  : self.GetProjectStr(),
-                '类型'  : f'> **类型:** {e.__class__.__name__}\n\n',
-                '状态码': f'> **状态码:** {status}\n\n',
-                '错误码': f'> **错误码:** {code}\n\n',
+                '项目'  : project,
+                '类型'  : f'> **类型:** {e.__class__.__name__} {status} {code}\n\n',
                 '详情'  : f'> **详情:** {message}\n\n',
                 '时间'  : f'> **时间:** {utils.GetTimeStrZh()}\n\n',
                 '备注'  : f'> **备注:** 请判断是否需要人为介入\n\n',

@@ -44,7 +44,7 @@ class Order:
         self.callback_msg: dict = {}
         
     def GetSimple(self) -> str:
-        return f'Order: {self.idx}-{self.side.name}-{self.type.name}-{self.status.name}'
+        return f'Order {self.idx}=> [cid: {self.cid}, side: {self.side.name}, type: {self.type.name}, status: {self.status.name}]'
         
     def GetDetail(self) -> str:
         return f'{self.GetSimple()}\n MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'

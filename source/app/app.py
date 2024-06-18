@@ -8,7 +8,6 @@ from config import MixSigConfig
 import common.defines as df
 
 from bn import Client
-from bn import ErrorHandler
 from account import User
 from trader import Filter
 from trader import Trader
@@ -16,7 +15,6 @@ from pushplat import PlatDingTalk
 from indicator import IndCalc
 
 from .kline import Kline
-from ..bn.error import ErrorHandler
 
 
 class AntAutoTrade:
@@ -30,7 +28,6 @@ class AntAutoTrade:
         self.client: Client = None
         self.trader: Trader = None
         self.pushplat: PlatDingTalk = None
-        self.error_handler: ErrorHandler = None
         self.status: df.app_status = df.app_status.stop
         
         self.klines: dict[str, Kline] = {}
@@ -65,7 +62,8 @@ class AntAutoTrade:
         self.trader = Trader(self.symbol)
         
         # error handler
-        self.error_handler = ErrorHandler(self)
+        from bn import ErrorHandler
+        ErrorHandler(self)
         
         # klines
         itvs = MixSigConfig().itv.split(',')
@@ -199,7 +197,7 @@ class AntAutoTrade:
                 time.sleep(1)
                 res = self.client.NewOrder(order)
 
-            logger.info(f'Trading Opt {opt}: {order.GetSimple()}')
+            logger.info(f'Trading {opt}: \t{order.GetSimple()} status: {order.status}')
             if res is None:
                 logger.error(f'Trading error: {order.idx}, {order.status}')
                 continue
@@ -210,6 +208,11 @@ class AntAutoTrade:
             
             if order.status == df.order_status.FILLED:
                 self.pushplat.PushPositionMessage(self.trader, order)
+
+            # 如果补仓持续确认到没有完全成交 则跳出循环 加速止盈单修改
+            if order.type == df.order_type.LIMIT and \
+               opt != 'New' and order.status != df.order_status.FILLED:
+                break
             
         
     def Statement(self) -> None:

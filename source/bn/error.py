@@ -7,40 +7,40 @@ from binance.error import ClientError, ServerError
 class ErrorHandler(metaclass=Singleton):
     
     def __init__(self, app) -> None:
-        from ..app.app import AntAutoTrade
+        from app import AntAutoTrade
         self.app: AntAutoTrade = app
         
         
-    def Handle(self, func_name, err, **kwargs) -> None:
+    def Handle(self, func_name, err, *args) -> None:
         if err is None: return
         
         if isinstance(err, ClientError):
             logger.error(f'{func_name}: ClientError {err.status_code}, ecode: {err.error_code}, emsg: {err.error_message}')
-            res = self.HandleClientError(err, **kwargs)
+            res = self.HandleClientError(err, *args)
         elif isinstance(err, ServerError):
             logger.error(f'{func_name}: ServerError {err.status_code}, eargs: {err.args}, emsg: {err.message}')
-            res = self.HandleServerError(err, **kwargs)
+            res = self.HandleServerError(err, *args)
         else:
             logger.error(f'{func_name}: OtherError {err}')
-            res = self.HandleOtherError(err, **kwargs)
+            res = self.HandleOtherError(err, *args)
             
         if res: return
         self.app.pushplat.PushErrorMessage(self.app.trader, err)
 
 
-    def HandleClientError(self, e: ClientError, **kwargs) -> bool:
+    def HandleClientError(self, e: ClientError, *args) -> bool:
         if e.error_code == -2021:
-            self.app.trader.ReverseOpenOrder(**kwargs)
+            self.app.trader.ReverseOpenOrder(args[1])
             return True
         else:
             logger.error(f'Unhandled error: {e.error_code}, {e.error_message}')
             return False
     
     
-    def HandleServerError(self, e: ServerError, **kwargs) -> bool:
+    def HandleServerError(self, e: ServerError, *args) -> bool:
         return False
     
         
-    def HandleOtherError(self, e, **kwargs) -> bool:
+    def HandleOtherError(self, e, *args) -> bool:
         return False
     

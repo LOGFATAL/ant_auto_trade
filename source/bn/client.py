@@ -4,18 +4,18 @@ from binance.error import ClientError, ServerError
 
 from common import logger
 from trader import Order
-from . import ErrorHandler
+from .error import ErrorHandler
 
 def expections_handler(func: callable) -> callable:
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except ClientError as e:
-            ErrorHandler().Handle(func.__name__, e, **kwargs)
+            ErrorHandler().Handle(func.__name__, e, *args)
         except ServerError as e:
-            ErrorHandler().Handle(func.__name__, e, **kwargs)
+            ErrorHandler().Handle(func.__name__, e, *args)
         except Exception as e:
-            ErrorHandler().Handle(func.__name__, e, **kwargs)
+            ErrorHandler().Handle(func.__name__, e, *args)
     
     return wrapper
 
