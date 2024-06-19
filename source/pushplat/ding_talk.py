@@ -74,8 +74,8 @@ class PlatDingTalk():
         side = '多' if trader.sig == 1 else '空'
         title = f'平仓提醒_{sb}_{side}_{g_lv_tmp[trader.lv]}'
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
-        order_time = f'时长 {trader.GetOrderTime()}'
-        order_counts = f'补仓 {trader.GetFilledOrderCounts() - 1} 次'
+        order_time = f'时长({trader.GetOrderTime()})'
+        order_counts = f'补仓({trader.GetFilledOrderCounts() - 1}次)'
         
         if trader.revese_order and profit > 0:
             close_type = '市价平仓'
