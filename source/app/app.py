@@ -36,7 +36,7 @@ class AntAutoTrade:
         
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
-        self.leverage = int(os.getenv('LEVERAGE'))
+        self.leverage = int(os.getenv('LEVERAGE', 1))
         self.status = df.app_status.sigcalc
         
         kwargs = {}

@@ -170,13 +170,13 @@ class Client:
             "goodTillDate": 1693207680000       // 订单TIF为GTD时的自动取消时间
         }
         """
-        res = self.client.new_order(order.symbol, order.side.name, order.type.name, **order.info)
+        res = self.client.new_order(order.symbol, order.GetType().name, order.type.name, **order.info)
         return res
     
     
     @expections_handler
     def ModifyOrder(self, order: Order) -> dict:
-        res = self.client.modify_order(order.symbol, order.side.name, order.GetQuantity(), order.GetPrice(), order.id)
+        res = self.client.modify_order(order.symbol, order.GetType().name, order.GetQuantity(), order.GetPrice(), order.id)
         return res
     
     

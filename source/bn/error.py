@@ -1,3 +1,5 @@
+import os
+import time
 
 from common import logger
 from common import Singleton
@@ -9,6 +11,9 @@ class ErrorHandler(metaclass=Singleton):
     def __init__(self, app) -> None:
         from app import AntAutoTrade
         self.app: AntAutoTrade = app
+        
+        self.err_dict: dict = {}
+        self.err_expir: int = int(os.getenv('ERR_EXPIR', 60))
         
         
     def Handle(self, func_name, err, *args) -> None:
@@ -25,6 +30,15 @@ class ErrorHandler(metaclass=Singleton):
             res = self.HandleOtherError(err, *args)
             
         if res: return
+        if hasattr(err, 'error_code'):
+            now_time = int(time.time())
+            diff_time = now_time - self.err_dict[err.error_code]
+            if self.err_dict[err.error_code] and diff_time < self.err_expir:
+                return
+            
+            self.err_dict[err.error_code] = int(time.time())
+        
+        # 推送错误信息
         self.app.pushplat.PushErrorMessage(self.app.trader, err)
 
 
