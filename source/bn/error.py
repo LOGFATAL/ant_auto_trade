@@ -32,10 +32,9 @@ class ErrorHandler(metaclass=Singleton):
         if res: return
         if hasattr(err, 'error_code'):
             now_time = int(time.time())
-            diff_time = now_time - self.err_dict[err.error_code]
-            if self.err_dict[err.error_code] and diff_time < self.err_expir:
+            if err.error_code in self.err_dict and now_time - self.err_dict[err.error_code]:
                 return
-            
+                
             self.err_dict[err.error_code] = int(time.time())
         
         # 推送错误信息
