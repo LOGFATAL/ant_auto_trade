@@ -142,7 +142,6 @@ class Trader:
             # 只有出了-2021错误才会进入
             order.idx = 0
             order.side = df.order_side(-self.sig)
-            order.info.clear()
             order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalOriginalQty()
             order.status = df.order_status.INIT

@@ -78,14 +78,20 @@ class PlatDingTalk():
         order_counts = f'补仓 {trader.GetFilledOrderCounts() - 1} 次'
         
         if trader.revese_order and profit > 0:
+            close_type = '市价平仓'
             close_order = trader.revese_order
         elif trader.profit_order and profit > 0:
+            close_type = '限价止盈'
             close_order = trader.profit_order
         elif trader.stop_order and profit < 0:
+            close_type = '限价止损'
             close_order = trader.stop_order
+            
         content = {
                 '标题': f'### **平仓提醒**\n\n',
+                '等级': f'> **等级:** {g_lv_tmp[trader.lv]}\n\n',
                 '项目': project,
+                '类型': f'> **类型:** {close_type}\n\n',
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.4f} USDT(已扣除手续费)\n\n',
