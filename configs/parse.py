@@ -5,7 +5,7 @@ from collections import ChainMap
 
 import xmltodict
 
-g_path = r'F:\PUG\GAC\ant_auto_trade\configs'
+g_path = f'{os.path.dirname(os.getcwd())}/configs'
 
 # 基础类型判断
 def BasicTypeCheck(data):
@@ -111,11 +111,6 @@ def Run():
     file = open(f"{g_path}/parse_cfg.json", "r")
     parse_cfg = json.load(file)
 
-    path = parse_cfg['target_path']
-    if path == '':
-        print("未设置目标路径")
-        os.system('pause')
-
     if parse_cfg['parse_all']:
         parse_list = GetFileList(f'{g_path}/tables')
     else:
@@ -126,7 +121,7 @@ def Run():
             print(f'{name}不是xml文件')
             continue
 
-        Parse(name.split('.')[0], path)
+        Parse(name.split('.')[0], f'{os.path.dirname(g_path)}/source/config')
 
     file.close()
 

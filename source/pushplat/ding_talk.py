@@ -1,3 +1,4 @@
+import enum
 from binance.error import ClientError, ServerError
 from dingtalkchatbot.chatbot import DingtalkChatbot
 
@@ -6,11 +7,29 @@ from trader import Trader
 from common import utils
 from common.defines import order_type, order_status
 
+
+"""
+🔥💧🌀🚫⚠️
+🟦🟩🟧🟥🟨🟪🟫
+"""
+
+class EMJ(enum.Enum):
+    OP    = '🔥'         # 开仓
+    AP    = '💧'         # 补仓
+    FP    = '⚠️'         # 最后补仓
+    PP    = '🌀'         # 平仓
+    WARN  = '🚫'         # 错误
+    LV1   = '🟦'         # 信号1
+    LV2   = '🟩' * 2     # 信号2
+    LV3   = '🟧' * 3     # 信号3
+    LV4   = '🟥' * 4     # 信号4
+
+
 g_lv_tmp = {
-    1 : '🟦',
-    2 : '🟩🟩',
-    3 : '🟧🟧🟧',
-    4 : '🟥🟥🟥🟥',
+    1 : EMJ.LV1,
+    2 : EMJ.LV2,
+    3 : EMJ.LV3,
+    4 : EMJ.LV4,
 }
 
 
@@ -43,19 +62,21 @@ class PlatDingTalk():
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         if order.type == order_type.MARKET:
             # 开仓提醒
+            emj = EMJ.AP.value
             content = {
-                '标题': f'### **开仓提醒**\n\n',
-                '等级': f'> **等级:** {g_lv_tmp[trader.lv]}\n\n',
+                '标题': f'### {emj}**开仓提醒**{emj}\n\n',
+                '等级': f'> **等级:** {g_lv_tmp[trader.lv].value}\n\n',
                 '项目': project,
                 '详情': detail,
                 '数量': qty,
                 '时间': time
             }
-            title = f'开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv]}'
+            title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
         elif order.type == order_type.LIMIT:
             # 补仓提醒
+            emj = EMJ.AP.value if order.idx != list(trader.orders.values())[-1].idx else EMJ.FP.value
             content = {
-                '标题': f'### **补仓提醒**\n\n',
+                '标题': f'### {emj}**补仓提醒**{emj}\n\n',
                 '补仓': f'> **补仓:** {order.idx}次\n\n',
                 '项目': project,
                 '详情': detail,
@@ -64,7 +85,7 @@ class PlatDingTalk():
                 '均价': f'> **均价:** {trader.GetAvgPrice():.4f} USDT\n\n',
                 '时间': time
             }
-            title = f'补仓提醒_{sb}_{order.idx}仓'
+            title = f'{emj}补仓提醒_{sb}_{order.idx}仓'
             
         self.Push(title, ''.join(content.values()))
 
@@ -72,32 +93,35 @@ class PlatDingTalk():
     def PushSettlementMessage(self, trader: Trader, profit: float) -> None:
         sb = trader.symbol.replace('USDT', '')
         side = '多' if trader.sig == 1 else '空'
-        title = f'平仓提醒_{sb}_{side}_{g_lv_tmp[trader.lv]}'
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         order_time = f'时长({trader.GetOrderTime()})'
         order_counts = f'补仓({trader.GetFilledOrderCounts() - 1}次)'
         
-        if trader.revese_order and profit > 0:
+        if trader.revese_order and trader.revese_order.status == order_status.FILLED:
             close_type = '市价平仓'
             close_order = trader.revese_order
-        elif trader.profit_order and profit > 0:
+        elif trader.protect_order and trader.protect_order.status == order_status.FILLED:
+            close_type = '市价平仓'
+            close_order = trader.protect_order
+        elif trader.profit_order and trader.profit_order.status == order_status.FILLED:
             close_type = '限价止盈'
             close_order = trader.profit_order
-        elif trader.stop_order and profit < 0:
+        elif trader.stop_order and trader.stop_order.status == order_status.FILLED:
             close_type = '限价止损'
             close_order = trader.stop_order
-            
+        
+        emj = EMJ.PP.value
         content = {
-                '标题': f'### **平仓提醒**\n\n',
-                '等级': f'> **等级:** {g_lv_tmp[trader.lv]}\n\n',
+                '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
                 '类型': f'> **类型:** {close_type}\n\n',
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.4f} USDT(已扣除手续费)\n\n',
-                '统计': f'> **统计:** {order_time} {order_counts}\n\n',
+                '统计': f'> **统计:** {order_time} | {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
+        title = f'{emj}平仓提醒_{sb}_{side}'
 
         self.Push(title, ''.join(content.values()))
 
@@ -114,9 +138,10 @@ class PlatDingTalk():
             status = serr.status_code
             message = serr.message
         
+        emj = EMJ.WARN.value
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         content = {
-                '标题'  : f'### **错误提醒**\n\n',
+                '标题'  : f'### {emj}**错误提醒**{emj}\n\n',
                 '项目'  : project,
                 '类型'  : f'> **类型:** {e.__class__.__name__} {status} {code}\n\n',
                 '详情'  : f'> **详情:** {message}\n\n',
@@ -124,5 +149,5 @@ class PlatDingTalk():
                 '备注'  : f'> **备注:** 请判断是否需要人为介入\n\n',
         }
 
-        title = f'错误提醒_{trader.symbol}_{trader.lv}'
+        title = f'{emj}错误提醒_{trader.symbol}_{trader.lv}'
         self.Push(title, ''.join(content.values()))

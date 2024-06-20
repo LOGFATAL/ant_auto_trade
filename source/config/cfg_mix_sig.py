@@ -18,6 +18,8 @@ class MixSigConfig(BaseConfig):
             self.sid: int = GetVal(cfg.get('@sid'))
             self.offset: float = GetVal(cfg.get('@offset'))
             self.profit: float = GetVal(cfg.get('@profit'))
+            self.stop: float = GetVal(cfg.get('@stop'))
+            self.prot_stop: float = GetVal(cfg.get('@prot_stop'))
             self.ind_cls: dict[int, MixSigConfig.MixSigClass.IndClass] = GenerateClass(self.IndClass, cfg.get('Ind', []))
 
         class IndClass:                

@@ -74,8 +74,10 @@ class Order:
         
         
     def GetType(self) -> df.order_type:
-        if self.type == df.order_type.REVERSE_MARKET:
+        if self.type == df.order_type.RE_MARKET:
             return df.order_type.MARKET
+        elif self.type == df.order_type.PROT_STOP:
+            return df.order_type.STOP
         
         return self.type
 
