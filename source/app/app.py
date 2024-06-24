@@ -76,6 +76,7 @@ class AntAutoTrade:
             self.ind_calcs.append(IndCalc(cfg.lv, cfg.ind_cls))
 
         self.ind_calcs = self.ind_calcs[::-1]
+        logger.info(f'Init {self.symbol} done...')
         
     
     def Setup(self) -> None:
@@ -101,6 +102,7 @@ class AntAutoTrade:
 
         SetPositionSide()
         SetLeverage()
+        logger.info(f'Setup {self.symbol} done...')
         
 
     def FetchData(self) -> None:
@@ -110,6 +112,7 @@ class AntAutoTrade:
         self.FetchUserData()
         # fetch exchange info
         self.FetchExchangeInfo()
+        logger.info(f'Fetch {self.symbol} data done...')
         
     
     def FetchExchangeInfo(self) -> None:
@@ -197,12 +200,15 @@ class AntAutoTrade:
                 time.sleep(1)
                 res = self.client.NewOrder(order)
 
-            logger.info(f'Trading {opt}: \t{order.GetSimple()} status: {order.status}')
+            cmp_status = order.status
             if res is None:
                 logger.error(f'Trading error: {order.idx}, {order.status}')
                 continue
             
             self.status = self.trader.ConfirmOrder(res)
+            if cmp_status != order.status:
+                logger.info(f'Trading {opt}: \t{order.GetSimple()} status: {order.status}')
+                
             if self.status == df.app_status.error or self.status == df.app_status.statement:
                 break
             
@@ -242,6 +248,7 @@ class AntAutoTrade:
 
 
     def Run(self) -> None:
+        logger.info('Ant Automate Trading System Starting...')
         while True:
             # fetch klines
             self.FetchKlines()
