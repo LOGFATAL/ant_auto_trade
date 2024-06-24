@@ -62,7 +62,7 @@ class PlatDingTalk():
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         if order.type == order_type.MARKET:
             # 开仓提醒
-            emj = EMJ.AP.value
+            emj = EMJ.OP.value
             content = {
                 '标题': f'### {emj}**开仓提醒**{emj}\n\n',
                 '等级': f'> **等级:** {g_lv_tmp[trader.lv].value}\n\n',
@@ -74,10 +74,11 @@ class PlatDingTalk():
             title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
         elif order.type == order_type.LIMIT:
             # 补仓提醒
-            emj = EMJ.AP.value if order.idx != list(trader.orders.values())[-1].idx else EMJ.FP.value
+            emj = EMJ.AP.value
+            femj = ''  if order.idx != list(trader.orders.values())[-1].idx else EMJ.FP.value
             content = {
                 '标题': f'### {emj}**补仓提醒**{emj}\n\n',
-                '补仓': f'> **补仓:** {order.idx}次\n\n',
+                '补仓': f'> **补仓:** {order.idx}次{femj}\n\n',
                 '项目': project,
                 '详情': detail,
                 '数量': qty,
@@ -85,7 +86,7 @@ class PlatDingTalk():
                 '均价': f'> **均价:** {trader.GetAvgPrice():.4f} USDT\n\n',
                 '时间': time
             }
-            title = f'{emj}补仓提醒_{sb}_{order.idx}仓'
+            title = f'{emj}补仓提醒_{sb}_{order.idx}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
 
@@ -137,6 +138,8 @@ class PlatDingTalk():
             code = serr.args
             status = serr.status_code
             message = serr.message
+        else:
+            return
         
         emj = EMJ.WARN.value
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)

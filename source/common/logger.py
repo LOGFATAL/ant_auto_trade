@@ -19,7 +19,7 @@ class TimeLoggerRolloverHandler(TimedRotatingFileHandler):
 
         currentTime = int(time.time())
         dstNow = time.localtime(currentTime)[-1]
-        dfn = f"my.{datetime.datetime.now().strftime('%Y%m%d_%H:%M')}.log"
+        dfn = f"{utils.GetRootPath()}/log/log_{datetime.datetime.now().strftime('%Y%m%d_%H')}.log"
         self.baseFilename = dfn
         if not self.delay: self.stream = self._open()
 

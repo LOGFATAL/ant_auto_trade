@@ -136,3 +136,7 @@ class IndTd(IndBase):
         df = self.df
         df.loc[df['lower'] >= 9, 'signal'] = 1 * df['lower']
         df.loc[df['upper'] >= 9, 'signal'] = -1 * df['upper']
+
+    def CalcRes(self) -> None:
+        signal = self.df.iloc[-1]['signal']
+        self.sig = 0 if pd.isna(signal) else abs(signal) / signal

@@ -1,6 +1,7 @@
 import os
 
 from .ind_base import *
+from common import logger
 from config import MixSigConfig
 from common.defines import eind
 
@@ -13,7 +14,7 @@ class IndCalc:
         self.lv: int = lv
         self.ind_dict: dict[int, IndBase] = {}
         
-        self.test_mode: bool = bool(os.getenv('TEST_MODE'))
+        self.test_mode: bool = int(os.getenv('TEST_MODE'))
         for elem in cfg.values():
             if elem.name == eind.td.name:
                 self.ind_dict[elem.name] = IndTd({})
@@ -33,7 +34,10 @@ class IndCalc:
         for key, elem in self.ind_dict.items():
             sig_dict[key] = elem.Run(df_list)
 
-        if eind.td not in sig_dict:
+        if sum(list(sig_dict.values())) != 0:
+            logger.info(f'Signal calc: {sig_dict}')
+            
+        if eind.td.name not in sig_dict:
             return 0, 0
         
         bullish = abs(sum(val for val in sig_dict.values() if val > 0))

@@ -220,7 +220,7 @@ class Trader:
                 last_order = list(self.orders.values())[-1]
                 price = last_order.GetAvgPrice() if last_order.type == df.order_type.MARKET else last_order.GetPrice()
                 self.CreateOrder(price, df.order_type.LIMIT)
-            # 创建保底止损单
+            # # 创建保底止损单
             self.CreateOrder(last_order.GetPrice(), df.order_type.PROT_STOP)
         elif order.type == df.order_type.LIMIT:
             # 补仓确认
