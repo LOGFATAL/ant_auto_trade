@@ -118,7 +118,7 @@ class PlatDingTalk():
                 '类型': f'> **类型:** {close_type}\n\n',
                 '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
-                '盈亏': f'> **盈亏:** {profit:.4f} USDT(已扣除手续费)\n\n',
+                '盈亏': f'> **盈亏:** {profit:.8f} USDT(已扣除手续费)\n\n',
                 '统计': f'> **统计:** {order_time} | {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }

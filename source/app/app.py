@@ -244,7 +244,7 @@ class AntAutoTrade:
             tax += float(info['commission'])
             profit += float(info['realizedPnl'])
         
-        self.pushplat.PushSettlementMessage(self.trader, profit)
+        self.pushplat.PushSettlementMessage(self.trader, profit - tax)
 
 
     def Run(self) -> None:
