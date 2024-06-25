@@ -20,9 +20,9 @@ class EMJ(enum.Enum):
     PP    = '🌀'         # 平仓
     WARN  = '🚫'         # 错误
     LV1   = '🟦'         # 信号1
-    LV2   = '🟩' * 2     # 信号2
-    LV3   = '🟧' * 3     # 信号3
-    LV4   = '🟥' * 4     # 信号4
+    LV2   = '🟩 ' * 2    # 信号2
+    LV3   = '🟧 ' * 3    # 信号3
+    LV4   = '🟥 ' * 4    # 信号4
 
 
 g_lv_tmp = {
@@ -58,7 +58,7 @@ class PlatDingTalk():
         side    = '做多' if trader.sig == 1 else '做空'
         time    = f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         qty     = f'> **数量:** {order.GetQuantity()} {sb}\n\n'
-        detail  = f'> **详情:** 买入价格: {order.GetAvgPrice()} USDT\n\n'
+        detail  = f'> **买入:** {order.GetAvgPrice()} USDT\n\n'
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         if order.type == order_type.MARKET:
             # 开仓提醒
@@ -67,8 +67,10 @@ class PlatDingTalk():
                 '标题': f'### {emj}**开仓提醒**{emj}\n\n',
                 '等级': f'> **等级:** {g_lv_tmp[trader.lv].value}\n\n',
                 '项目': project,
-                '详情': detail,
                 '数量': qty,
+                '买入': detail,
+                '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
+                '本金': f'> **本金:** {trader.balance:.4f} USDT\n\n',
                 '时间': time
             }
             title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
@@ -78,11 +80,12 @@ class PlatDingTalk():
             femj = ''  if order.idx != list(trader.orders.values())[-1].idx else EMJ.FP.value
             content = {
                 '标题': f'### {emj}**补仓提醒**{emj}\n\n',
-                '补仓': f'> **补仓:** {order.idx}次{femj}\n\n',
+                '补仓': f'> **补仓:** {order.idx} / {len(trader.orders) - 1}次{femj}\n\n',
                 '项目': project,
-                '详情': detail,
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
+                '买入': detail,
+                '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
                 '均价': f'> **均价:** {trader.GetAvgPrice():.4f} USDT\n\n',
                 '时间': time
             }
@@ -116,9 +119,9 @@ class PlatDingTalk():
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
                 '类型': f'> **类型:** {close_type}\n\n',
-                '详情': f'> **详情:** 卖出价格: {close_order.GetAvgPrice()} USDT\n\n',
+                '详情': f'> **卖出:** {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
-                '盈亏': f'> **盈亏:** {profit:.8f} USDT(已扣除手续费)\n\n',
+                '盈亏': f'> **盈亏:** {profit:.6f} USDT(已扣除手续费)\n\n',
                 '统计': f'> **统计:** {order_time} | {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }

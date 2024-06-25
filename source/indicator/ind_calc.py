@@ -34,8 +34,8 @@ class IndCalc:
         for key, elem in self.ind_dict.items():
             sig_dict[key] = elem.Run(df_list)
 
-        if sum(list(sig_dict.values())) != 0:
-            logger.info(f'Signal calc: {sig_dict}')
+        # if sum(list(sig_dict.values())) != 0:
+        #     logger.info(f'Signal calc: {sig_dict}')
             
         if eind.td.name not in sig_dict:
             return 0, 0

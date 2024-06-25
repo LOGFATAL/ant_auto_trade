@@ -204,8 +204,10 @@ class Trader:
             logger.error(f'{client_id} not found')
             return df.app_status.error
         
+        if df.order_status(msg['status']) != order.status:
+            logger.info(f'ConfirmOrder:\t{order.GetSimple()}')
+        
         order.Update(msg)
-        logger.info(f'ConfirmOrder:\t{order.GetSimple()}')
         if order.status == df.order_status.NEW or \
            order.status == df.order_status.PARTIALLY_FILLED:
             return df.app_status.trading
@@ -335,8 +337,8 @@ class Trader:
 
     def GenClientId(self, otype: df.order_type) -> str:
         sb = self.symbol.replace('USDT', '')
-        side = 'L' if self.sig == 1 else 'S'
+        side = 'B' if self.sig == 1 else 'S'
         time_str = utils.GetTimeStrPure(self.time)
         idx = len(self.orders) if otype == df.order_type.LIMIT else 0
-        return f'{sb}-{side}-{otype.name}-{time_str}-{idx}'
+        return f'{sb}-{side}{idx}-{time_str}-{otype.name}'
     
