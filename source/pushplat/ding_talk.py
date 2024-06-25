@@ -86,7 +86,7 @@ class PlatDingTalk():
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '买入': detail,
                 '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
-                '均价': f'> **均价:** {trader.GetAvgPrice():.4f} USDT\n\n',
+                '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '时间': time
             }
             title = f'{emj}补仓提醒_{sb}_{order.idx}仓{femj}'

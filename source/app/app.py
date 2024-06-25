@@ -40,22 +40,26 @@ class AntAutoTrade:
         self.status = df.app_status.sigcalc
         
         kwargs = {}
-        api_key, api_secret = '', ''
+        api_key, api_secret, dt_secret, dt_webhook = '', '', '', ''
         if int(os.getenv("TEST_MODE")): 
             kwargs["base_url"] = os.getenv("TEST_URL")
             api_key = os.getenv('TEST_API_KEY')
             api_secret = os.getenv('TEST_API_SECRET')
+            
+            dt_secret = os.getenv('TEST_DT_SECRET')
+            dt_webhook = os.getenv('TEST_DT_WEBHOOK')
         else:
             api_key = os.getenv('API_KEY')
             api_secret = os.getenv('API_SECRET')
+            
+            dt_secret = os.getenv('DT_SECRET')
+            dt_webhook = os.getenv('DT_WEBHOOK')
         
         # user & client
         self.user = User(api_key, api_secret)
         self.client = Client(api_key, api_secret, **kwargs)
         
         # dingtalk
-        dt_secret = os.getenv('DT_SECRET')
-        dt_webhook = os.getenv('DT_WEBHOOK')
         self.pushplat = PlatDingTalk(dt_secret, dt_webhook)
         
         # trader
