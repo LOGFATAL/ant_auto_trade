@@ -11,7 +11,7 @@ start() {
         echo "aats.py is already running."
     else
         echo "Starting aats.py..."
-        cd /path/to/your/directory || exit
+        cd ./source || exit
         nohup python3.9 -u aats.py &
         echo "aats.py started."
     fi
