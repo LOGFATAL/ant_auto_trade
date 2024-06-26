@@ -219,10 +219,9 @@ class Trader:
             self.CreateOrder(msg['avgPrice'], df.order_type.TAKE_PROFIT)
             # 创建补仓单
             for _ in range(1, self.cfg.sid + 1):
-                last_order = list(self.orders.values())[-1]
-                price = last_order.GetAvgPrice() if last_order.type == df.order_type.MARKET else last_order.GetPrice()
-                self.CreateOrder(price, df.order_type.LIMIT)
-            # # 创建保底止损单
+                self.CreateOrder(msg['avgPrice'], df.order_type.LIMIT)
+            # 创建保底止损单
+            last_order = list(self.orders.values())[-1]
             self.CreateOrder(last_order.GetPrice(), df.order_type.PROT_STOP)
         elif order.type == df.order_type.LIMIT:
             # 补仓确认
