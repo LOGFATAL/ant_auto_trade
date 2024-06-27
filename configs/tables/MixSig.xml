@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Root itv="1m,5m">
-    <MixSig id="1" lv="1" sid="14" offset="0.004" profit="0.007" stop="0.07" prot_stop="0.075">
+    <MixSig id="1" lv="1" sid="14" offset="0.004" profit="0.011" stop="0.07" prot_stop="0.075">
       <Ind id="1" name="td"/>
-      <Ind id="2" name="boll" arg="28"/>
-      <Ind id="3" name="rsi" arg="8" up="70" dn="30"/>
-      <Ind id="4" name="kdj" arg="18" up="80" dn="20"/>
-    </MixSig>
-    <MixSig id="2" lv="2" sid="10" offset="0.006" profit="0.011" stop="0.07" prot_stop="0.075">
-      <Ind id="1" name="td"/>
-      <Ind id="2" name="boll" arg="28"/>
+      <Ind id="2" name="boll" arg="24"/>
       <Ind id="3" name="rsi" arg="8" up="70" dn="30"/>
       <Ind id="4" name="kdj" arg="34" up="80" dn="20"/>
+    </MixSig>
+    <MixSig id="2" lv="2" sid="14" offset="0.004" profit="0.011" stop="0.07" prot_stop="0.075">
+      <Ind id="1" name="td"/>
+      <Ind id="2" name="boll" arg="32"/>
+      <Ind id="3" name="rsi" arg="8" up="70" dn="30"/>
+      <Ind id="4" name="kdj" arg="26" up="80" dn="20"/>
     </MixSig>
     <!-- <MixSig id="1" lv="1" sid="10" offset="0.001" profit="0.0025" stop="0.0025" prot_stop="0.003">
       <Ind id="1" name="td"/>

@@ -206,12 +206,12 @@ class AntAutoTrade:
 
             cmp_status = order.status
             if res is None:
-                logger.error(f'Trading error: {order.idx}, {order.status}')
+                logger.error(f'Trading error: {order.GetSimple()}')
                 continue
             
             self.status = self.trader.ConfirmOrder(res)
-            if cmp_status != order.status:
-                logger.info(f'Trading {opt}: \t{order.GetSimple()}')
+            # if cmp_status != order.status:
+            logger.info(f'Trading {opt}: \t{order.GetSimple()}')
                 
             if self.status == df.app_status.error or self.status == df.app_status.statement:
                 break
