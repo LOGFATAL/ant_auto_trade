@@ -49,8 +49,8 @@ class IndCalc:
         
         level = int(level - 2)
         return level, signal
-            
-    
+
+
     def TestCalc(self, df_list: list) -> tuple[int, int]:
         sig_dict: dict[int, int] = {}
         for key, elem in self.ind_dict.items():
