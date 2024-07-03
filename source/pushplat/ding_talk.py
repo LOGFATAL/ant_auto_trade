@@ -89,7 +89,7 @@ class PlatDingTalk():
                 '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '时间': time
             }
-            title = f'{emj}补仓提醒_{sb}_{order.idx}/{len(trader.orders) - 1}仓{femj}'
+            title = f'{emj}补仓提醒_{sb}_{order.idx} / {len(trader.orders) - 1}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
 
