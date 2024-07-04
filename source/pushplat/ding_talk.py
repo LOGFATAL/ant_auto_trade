@@ -105,7 +105,7 @@ class PlatDingTalk():
             close_type = '市价平仓'
             close_order = trader.revese_order
         elif trader.protect_order and trader.protect_order.status == order_status.FILLED:
-            close_type = '市价平仓'
+            close_type = '保底止损'
             close_order = trader.protect_order
         elif trader.profit_order and trader.profit_order.status == order_status.FILLED:
             close_type = '限价止盈'

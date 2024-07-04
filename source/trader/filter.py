@@ -1,3 +1,5 @@
+import os
+import re
 import math
 import enum
 from decimal import Decimal
@@ -36,6 +38,9 @@ class Filter(metaclass=Singleton):
     
     def __init__(self, filter_list: list) -> None:
         self.filters: dict = { info['filterType']: info for info in filter_list }
+        self.corr_rules: dict = {}
+        self.corr_rules[0] = os.getenv('OPEN_RULES', '')
+        self.corr_rules[1] = os.getenv('STOP_RULES', '')
     
         
     def GetNotionalInfo(self) -> float:
@@ -84,9 +89,38 @@ class Filter(metaclass=Singleton):
         return float(Clamp(val, min_n, max_n))
     
     
-    def CalcPrice(self, price: float) -> float:
+    def CalcPrice(self, price: float, sig: int, is_stop: int = 0) -> float:
         step, min_prc, max_prc = self.GetPriceInfo()
-        return self._Calc(price, step, min_prc, max_prc)
+        calc_price = self._Calc(price, step, min_prc, max_prc)
+        
+        match = re.match(r'(前|后)(\d+)', self.corr_rules[is_stop])
+        if not match: return calc_price
+
+        side, corr_coef = match.groups()
+        corr_coef = int(corr_coef[0])
+        dcount = int(step[1::].find("1"))
+        
+        cmp_price = int(price * (10 ** dcount))
+        temp_price = cmp_price // 10 * 10
+
+        side = 1 if side == '前' else -1
+        side = side if is_stop == 0 else -side
+        if sig == 1:
+            if side == 1:
+                temp_price += corr_coef
+                temp_price -= 10 if temp_price > cmp_price else 0
+            elif side == -1:
+                temp_price += 10 + corr_coef
+                temp_price -= 10 if temp_price - 10 > cmp_price else 0
+        else:
+            if side == 1:
+                temp_price += 10 - corr_coef
+                temp_price += 10 if temp_price < cmp_price else 0
+            elif side == -1:
+                temp_price -= corr_coef
+                temp_price += 10 if temp_price + 10 < cmp_price else 0
+
+        return temp_price / (10.0 ** dcount)
         
         
     def CalcQuantity(self, quantity: float, is_market: bool = False) -> float:
