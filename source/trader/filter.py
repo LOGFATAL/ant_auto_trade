@@ -30,6 +30,8 @@ def RoundUp(n, decimals = 0):
     """
     Round up a given number n to the specified number of decimal places decimals.
     """
+    if decimals == -1: decimals = 0
+    
     multiplier = Decimal(10**decimals)
     return Decimal(math.ceil(n * multiplier)) / multiplier
 
