@@ -12,7 +12,7 @@ start() {
     else
         echo "Starting aats.py..."
         cd ./source || exit
-        nohup python3.9 -u aats.py &
+        nohup python3.9 -u aats.py > output.log &
         echo "aats.py started."
     fi
 }
