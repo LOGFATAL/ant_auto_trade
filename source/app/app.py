@@ -5,6 +5,7 @@ import pandas as pd
 from common import logger
 from config import MixSigConfig
 import common.defines as df
+import common.utils as utils
 
 from bn import Client
 from account import User
@@ -257,6 +258,24 @@ class AntAutoTrade:
         for info in res:
             tax += float(info['commission'])
             profit += float(info['realizedPnl'])
+
+        close_order, close_type = self.trader.GetStopInfo()
+        record = {
+            df.record_col.lv.value 		    : self.trader.lv,                                       # '信号等级'
+            df.record_col.side.value 		: '多' if self.trader.sig == 1 else '空',               # '多空类型'
+            df.record_col.res.value 		: '赢' if profit > 0 else '输',                         # '输赢结果'
+            df.record_col.profit.value 	    : f'{profit:.4f}',                                      # '盈亏收益'
+            df.record_col.balance.value 	: f'{self.user.balance + profit:.6f}',                  # '持有本金'
+            df.record_col.tax.value 		: f'{tax:.4f}',                                         # '手续费用'
+            df.record_col.add_counts.value  : f'{self.trader.GetFilledOrderCounts() - 1}',          # '补仓次数'
+            df.record_col.cost_time.value 	: self.trader.GetOrderTime(),                           # '持仓时间'
+            df.record_col.open_price.value  : f'{self.trader.GetFirstOrder().GetAvgPrice():.4f}',   # '开仓价格'
+            df.record_col.stop_price.value  : f'{close_order.GetAvgPrice():.4f}',                   # '平仓价格'
+            df.record_col.open_time.value 	: utils.GetTimeStr(self.trader.time),                   # '开仓时间'
+            df.record_col.stop_time.value 	: utils.GetTimeStr(),                                   # '平仓时间'
+            df.record_col.stop_type.value 	: close_type,                                           # '平仓类型'
+            df.record_col.leverage.value 	: f'{self.leverage}',                                   # '杠杆倍率'
+        }
         
         self.pushplat.PushSettlementMessage(self.trader, profit - tax)
 

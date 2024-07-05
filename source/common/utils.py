@@ -49,6 +49,14 @@ def GetRootPath() -> str:
     return os.path.dirname(app_path)
 
 
+def WriteRecord(record: dict) -> None:
+    df = pd.DataFrame(record, index=[0])
+    if not os.path.exists(self.detail_file):
+        df.to_csv(self.detail_file, index=False)
+    else:
+        df.to_csv(self.detail_file, mode='a', index=False, header=False)
+
+
 def GetConfigPath(name: str) -> str:
     root_path = GetRootPath()
     return f'{root_path}/configs/tables/{name}'

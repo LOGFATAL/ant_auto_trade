@@ -67,7 +67,25 @@ class order_status(Enum):
     REJECTED            = 'REJECTED'            # 订单被拒绝
     PARTIALLY_FILLED    = 'PARTIALLY_FILLED'    # 部分成交
     EXPIRED_IN_MATCH    = 'EXPIRED_IN_MATCH'    # 订单被STP过期
-    
+
+
+@unique
+class record_col(Enum):
+    lv                  = '信号等级'
+    tax                 = '手续费用'
+    res                 = '输赢结果'
+    side                = '多空类型'
+    profit              = '盈亏收益'
+    balance             = '持有本金'
+    leverage            = '杠杆倍率'
+    cost_time           = '持仓时间'
+    open_time           = '开仓时间'
+    stop_time           = '平仓时间'
+    stop_type           = '平仓类型'
+    open_price          = '开仓价格'
+    stop_price          = '平仓价格'
+    add_counts          = '补仓次数'
+
 
 if __name__ == '__main__':
     print(order_status('A'))

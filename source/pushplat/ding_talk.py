@@ -118,20 +118,8 @@ class PlatDingTalk():
         order_time = f'时长({trader.GetOrderTime()})'
         order_counts = f'补仓({trader.GetFilledOrderCounts() - 1}次)'
         
-        if trader.revese_order and trader.revese_order.status == order_status.FILLED:
-            close_type = '市价平仓'
-            close_order = trader.revese_order
-        elif trader.protect_order and trader.protect_order.status == order_status.FILLED:
-            close_type = '保底止损'
-            close_order = trader.protect_order
-        elif trader.profit_order and trader.profit_order.status == order_status.FILLED:
-            close_type = '限价止盈'
-            close_order = trader.profit_order
-        elif trader.stop_order and trader.stop_order.status == order_status.FILLED:
-            close_type = '限价止损'
-            close_order = trader.stop_order
-        
         emj = EMJ.PP.value
+        close_order, close_type = trader.GetStopInfo()
         content = {
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,

@@ -292,6 +292,23 @@ class Trader:
         return list(self.orders.values())[0]
     
     
+    def GetStopInfo(self) -> tuple[Order, str]:
+        if self.revese_order and self.revese_order.status == df.order_status.FILLED:
+            close_type = '市价平仓'
+            close_order = self.revese_order
+        elif self.protect_order and self.protect_order.status == df.order_status.FILLED:
+            close_type = '保底止损'
+            close_order = self.protect_order
+        elif self.profit_order and self.profit_order.status == df.order_status.FILLED:
+            close_type = '限价止盈'
+            close_order = self.profit_order
+        elif self.stop_order and self.stop_order.status == df.order_status.FILLED:
+            close_type = '限价止损'
+            close_order = self.stop_order
+            
+        return close_order, close_type
+
+    
     def GetAvgPrice(self) -> float:
         avg_price = []
         for order in self.orders.values():
