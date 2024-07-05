@@ -9,7 +9,7 @@ from common.defines import order_type, order_status
 
 
 """
-🔥💧🌀🚫⚠️
+🔥💧🌀🚫⚠️💬
 🟦🟩🟧🟥🟨🟪🟫
 """
 
@@ -19,6 +19,7 @@ class EMJ(enum.Enum):
     FP    = '⚠️'         # 最后补仓
     PP    = '🌀'         # 平仓
     WARN  = '🚫'         # 错误
+    START = '💬'         # 启动
     LV1   = '🔵'         # 信号1
     LV2   = '🟢' * 2     # 信号2
     LV3   = '🟠' * 3     # 信号3
@@ -46,6 +47,22 @@ class PlatDingTalk():
         color   = '#0070cd' if sig == 1 else '#ff0000'
         project = f'> **项目:** {symbol} {leverage}x <font color={color}>{side}</font>\n\n'
         return project
+    
+    
+    def PushStartMessage(self, app) -> None:
+        # 启动提醒
+        from app.app import AntAutoTrade
+        app: AntAutoTrade = app
+        emj = EMJ.START.value
+        content = {
+            '标题': f'### {emj}**启动提醒**{emj}\n\n',
+            '本金': f'> **本金:** {app.user.balance:.6f} USDT\n\n',
+            '项目': f'> **项目:** {app.symbol} {app.leverage}x 单向持仓\n\n',
+            '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n',
+            '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
+        }
+        title = f'{emj}启动提醒'
+        self.Push(title, ''.join(content.values()))
 
 
     def PushPositionMessage(self, trader: Trader, order: Order) -> None:

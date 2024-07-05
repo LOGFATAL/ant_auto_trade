@@ -228,9 +228,8 @@ class Trader:
             # 撤销止盈单 重新挂单
             self.CreateOrder(self.GetAvgPrice(), df.order_type.TAKE_PROFIT)
             # 如果是最后一仓 创建止损单
-            last_id, last_order = list(self.orders.items())[-1]
-            if client_id == last_id:
-                self.CreateOrder(last_order.GetAvgPrice(), df.order_type.STOP)
+            if client_id == list(self.orders.keys())[-1]:
+                self.CreateOrder(self.GetAvgPrice(), df.order_type.STOP)
         elif order.type == df.order_type.STOP or \
              order.type == df.order_type.RE_MARKET or \
              order.type == df.order_type.TAKE_PROFIT:

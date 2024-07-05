@@ -8,6 +8,7 @@ g_kline_limit_len = 150
 class app_status(Enum):
     stop      = auto()
     error     = auto()
+    prepare   = auto()
     sigcalc   = auto()
     trading   = auto()
     statement = auto()

@@ -1,7 +1,6 @@
 import os
 import time
 import pandas as pd
-from binance.error import ClientError, ServerError
 
 from common import logger
 from config import MixSigConfig
@@ -23,6 +22,8 @@ class AntAutoTrade:
         self.symbol: str = ''
         self.leverage: int = 1
         self.cur_price: float = 0.0
+        self.launch_delay: int = 0
+        self.launch_time: int = int(time.time())
         
         self.user: User = None
         self.client: Client = None
@@ -37,6 +38,7 @@ class AntAutoTrade:
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
         self.leverage = int(os.getenv('LEVERAGE', 1))
+        self.launch_delay = int(os.getenv('LAUNCH_DELAY', 60))
         self.status = df.app_status.sigcalc
         
         kwargs = {}
@@ -158,6 +160,14 @@ class AntAutoTrade:
             logger.error('Get user data error')
             exit(0)
         self.user.SetData(res)
+        
+        
+    def Prepare(self) -> None:
+        time_now = int(time.time())
+        if time_now - self.launch_time < self.launch_delay:
+            return
+        
+        self.status = df.app_status.sigcalc
 
 
     def SigCalc(self) -> None:
@@ -253,6 +263,8 @@ class AntAutoTrade:
 
     def Run(self) -> None:
         logger.info('Ant Automate Trading System Starting...')
+        self.pushplat.PushStartMessage(self)
+        
         while True:
             # fetch klines
             self.FetchKlines()
@@ -260,6 +272,9 @@ class AntAutoTrade:
             if self.status == df.app_status.error:
                 # error
                 pass
+            elif self.status == df.app_status.prepare:
+                # prepare to launch
+                self.Prepare()
             elif self.status == df.app_status.sigcalc:
                 # signal calculating
                 self.SigCalc()
