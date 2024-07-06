@@ -4,8 +4,8 @@ import math
 import enum
 from decimal import Decimal
 
-
 from common import Singleton
+from config.cfg_mix_sig import MixSigConfig
 
 
 @enum.unique
@@ -40,9 +40,9 @@ class Filter(metaclass=Singleton):
     
     def __init__(self, filter_list: list) -> None:
         self.filters: dict = { info['filterType']: info for info in filter_list }
-        self.corr_rules: dict = {}
-        self.corr_rules[0] = os.getenv('OPEN_RULES', '')
-        self.corr_rules[1] = os.getenv('STOP_RULES', '')
+        
+        rules: list[str] = MixSigConfig().correct_rules.split(',')
+        self.corr_rules: dict = { idx: rule for idx, rule in enumerate(rules) }
     
         
     def GetNotionalInfo(self) -> float:

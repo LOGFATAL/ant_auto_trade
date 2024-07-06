@@ -1,7 +1,3 @@
-import pandas as pd
+a = [0, 1, 2, 3, 4]
 
-res = {'Alice': 25, 'Bob': 30, 'Charlie': 35}
-
-df = pd.DataFrame(res, index=[0])
-
-print(df)
+print(a[:-1])

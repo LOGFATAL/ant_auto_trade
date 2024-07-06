@@ -69,7 +69,7 @@ class BaseConfig(metaclass=Singleton):
         logger.debug(f'Load Config {name}')
 
     def GetConfigData(self) -> dict:
-        data = xmltodict.parse(open(self.cfg_path, 'r').read())
+        data = xmltodict.parse(open(self.cfg_path, 'r', encoding='utf-8').read())
         return data[list(data.keys())[0]]
     def Load(self):
         ...

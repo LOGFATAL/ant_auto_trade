@@ -6,7 +6,7 @@ from trader import Order
 from trader import Trader
 from common import utils
 from common.defines import order_type, order_status
-
+from config.cfg_mix_sig import MixSigConfig
 
 """
 🔥💧🌀🚫⚠️💬
@@ -54,10 +54,30 @@ class PlatDingTalk():
         from app.app import AntAutoTrade
         app: AntAutoTrade = app
         emj = EMJ.START.value
+        
+        rules: list[str] = MixSigConfig().correct_rules.split(',')
+        side = f'持仓方向: 单向持仓'
+        prules = f'定价规则: 盈/补: {rules[0]}, 损: {rules[1]}'
+        
+        def GetMixStr() -> str:
+            res_str = ''
+            mix_info: list[MixSigConfig.MixSigClass] = MixSigConfig().GetItemDict().values()
+            for info in mix_info:
+                ind_str = ''
+                for ind in info.ind_cls.values():
+                    if 'td' in ind.name: continue
+                    ind_str += f'{ind.name}{ind.arg}-'
+                
+                next_str = '\n\n>&ensp;&ensp;&ensp;&ensp;&ensp;' if info.id != len(mix_info) else ''
+                res_str += f'{info.id}: {ind_str:-1}, 偏:{info.offset*100:.2f}%, 盈:{info.profit*100:.2f}%, 损:{info.stop*100:.2f}%{next_str}'
+            return res_str
+                    
         content = {
             '标题': f'### {emj}**启动提醒**{emj}\n\n',
             '本金': f'> **本金:** {app.user.balance:.6f} USDT\n\n',
-            '项目': f'> **项目:** {app.symbol} {app.leverage}x 单向持仓\n\n',
+            '项目': f'> **项目:** {app.symbol} {app.leverage}x\n\n',
+            '详情': f'> **详情:** {side} | {prules}\n\n',
+            '信号': f'> **信号:** {GetMixStr()}\n\n',
             '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n',
             '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
         }
@@ -106,7 +126,7 @@ class PlatDingTalk():
                 '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '时间': time
             }
-            title = f'{emj}补仓提醒_{sb}_{order.idx} / {len(trader.orders) - 1}仓{femj}'
+            title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.orders) - 1}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
 
