@@ -68,8 +68,8 @@ class PlatDingTalk():
                     if 'td' in ind.name: continue
                     ind_str += f'{ind.name}{ind.arg}-'
                 
-                next_str = '\n\n>&ensp;&ensp;&ensp;&ensp;&ensp;' if info.id != len(mix_info) else ''
-                res_str += f'{info.id}: {ind_str[:-1]}, 偏:{info.offset*100:.2f}%, 盈:{info.profit*100:.2f}%, 损:{info.stop*100:.2f}%{next_str}'
+                # next_str = '\n\n' if info.id != len(mix_info) else ''
+                res_str += f'> **信号{info.id}:** {ind_str[:-1]}, 偏:{info.offset*100:.2f}%, 盈:{info.profit*100:.2f}%, 损:{info.stop*100:.2f}%\n\n'
             return res_str
                     
         content = {
@@ -77,11 +77,11 @@ class PlatDingTalk():
             '本金': f'> **本金:** {app.user.balance:.6f} USDT\n\n',
             '项目': f'> **项目:** {app.symbol} {app.leverage}x\n\n',
             '详情': f'> **详情:** {side} | {prules}\n\n',
-            '信号': f'> **信号:** {GetMixStr()}\n\n',
             '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n',
             '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
+            '信号': GetMixStr(),
         }
-        title = f'{emj}启动提醒'
+        title = f'{emj}启动提醒_{app.symbol.replace('USDT', '')}'
         self.Push(title, ''.join(content.values()))
 
 
