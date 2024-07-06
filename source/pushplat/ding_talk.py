@@ -81,7 +81,7 @@ class PlatDingTalk():
             '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
             '信号': GetMixStr(),
         }
-        title = f'{emj}启动提醒_{app.symbol.replace('USDT', '')}'
+        title = f"{emj}启动提醒_{app.symbol.replace('USDT', '')}"
         self.Push(title, ''.join(content.values()))
 
 
