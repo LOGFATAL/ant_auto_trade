@@ -69,7 +69,7 @@ class PlatDingTalk():
                     ind_str += f'{ind.name}{ind.arg}-'
                 
                 next_str = '\n\n>&ensp;&ensp;&ensp;&ensp;&ensp;' if info.id != len(mix_info) else ''
-                res_str += f'{info.id}: {ind_str:-1}, 偏:{info.offset*100:.2f}%, 盈:{info.profit*100:.2f}%, 损:{info.stop*100:.2f}%{next_str}'
+                res_str += f'{info.id}: {ind_str[:-1]}, 偏:{info.offset*100:.2f}%, 盈:{info.profit*100:.2f}%, 损:{info.stop*100:.2f}%{next_str}'
             return res_str
                     
         content = {
