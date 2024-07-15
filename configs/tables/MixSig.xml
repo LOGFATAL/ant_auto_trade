@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Root itv="1m,3m" correct_rules="后37,后19,前28">
+<Root itv="1m,3m" lose_delay="30" correct_rules="后37,后19,前28">
     <MixSig id="1" lv="1" sid="14" offset="0.006" profit="0.0075" stop="0.065" prot_stop="0.07">
       <Ind id="1" name="td"/>
       <Ind id="2" name="boll" arg="24"/>

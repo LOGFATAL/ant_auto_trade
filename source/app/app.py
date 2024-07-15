@@ -251,17 +251,23 @@ class AntAutoTrade:
             logger.error('Cancel all orders error')
             return
         
-        self.RecordResult()
+        res = self.RecordResult()
         self.FetchUserData()
         self.trader.Deactivate()
+        
         self.status = df.app_status.sigcalc
+        if res: return
+        
+        self.status = df.app_status.prepare
+        self.launch_time = int(time.time())
+        self.launch_delay = MixSigConfig().lose_delay * 60
         
     
-    def RecordResult(self) -> None:
+    def RecordResult(self) -> bool:
         res = self.client.GetTradesResult(self.symbol, self.trader.time * 1000)
         if res is None:
             logger.error('Get trades result error')
-            return
+            return False
         
         tax, profit = 0.0, 0.0
         for info in res:
@@ -270,6 +276,7 @@ class AntAutoTrade:
 
         self.WriteResult(profit, tax)
         self.pushplat.PushSettlementMessage(self.trader, profit - tax)
+        return profit > 0
 
 
     def WriteResult(self, profit: float, tax: float) -> None:
