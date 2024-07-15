@@ -106,7 +106,7 @@ class Trader:
             amount_rate = self.amount_list[idx]
             
             org_price = price * (1 - offset_rate * self.sig)
-            eff_price = self.filter.CalcPrice(org_price, self.sig)
+            eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.AP)
             
             org_qty = (self.balance * amount_rate) / eff_price
             eff_qty = self.filter.CalcQuantity(org_qty)
@@ -118,7 +118,7 @@ class Trader:
         elif order.type == df.order_type.TAKE_PROFIT:
             # 止盈
             org_price = price * (1 + self.cfg.profit * self.sig)
-            eff_price = self.filter.CalcPrice(org_price, self.sig)
+            eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.PP)
             
             order.idx = 0
             order.side = df.order_side(-self.sig)
@@ -138,7 +138,7 @@ class Trader:
                 stop_prop = self.offset_list[-1] + self.cfg.prot_stop
 
             org_price = price * (1 - stop_prop * self.sig)
-            eff_price = self.filter.CalcPrice(org_price, self.sig, 1)
+            eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.SP)
             
             order.idx = 0
             order.side = df.order_side(-self.sig)

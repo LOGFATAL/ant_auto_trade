@@ -37,6 +37,14 @@ class eind(Enum):
 
 # trade & order
 @unique
+class correct_type(Enum):
+    IP = -1
+    PP = 0
+    AP = 1
+    SP = 2
+    
+    
+@unique
 class order_side(Enum):
     INV  = 0
     BUY  = 1
