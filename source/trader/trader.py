@@ -135,7 +135,7 @@ class Trader:
             # 止损
             stop_prop = self.cfg.stop
             if order.type == df.order_type.PROT_STOP:
-                stop_prop = self.offset_list[-1] + self.cfg.prot_stop
+                stop_prop = self.cfg.prot_stop
 
             org_price = price * (1 - stop_prop * self.sig)
             eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.SP)
