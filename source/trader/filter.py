@@ -108,8 +108,9 @@ class Filter(metaclass=Singleton):
         
         cmp_price = int(price * (10 ** dcount))
         temp_price = cmp_price // 10 * 10
-
+        
         side = 1 if side == '前' else -1
+        sig = sig if corr_type != ct.AP else -sig
         side = side if corr_type == ct.SP else -side
         if sig == 1:
             if side == 1:
