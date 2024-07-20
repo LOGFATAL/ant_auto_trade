@@ -9,6 +9,7 @@ class MixSigConfig(BaseConfig):
         cfg = self.GetConfigData()
         self.item_info_dict.clear()
         self.itv: str = GetVal(cfg.get('@itv'))
+        self.lose_delay: int = GetVal(cfg.get('@lose_delay'))
         self.correct_rules: str = GetVal(cfg.get('@correct_rules'))
         self.item_info_dict = GenerateClass(self.MixSigClass, cfg.get('MixSig', []))
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<Root itv="1m,3m" correct_rules="后46,前28">
-    <MixSig id="1" lv="1" sid="14" offset="0.006" profit="0.0075" stop="0.065" prot_stop="0.07">
+<Root itv="1m,3m" lose_delay="30" correct_rules="后37,前37,前46">
+    <MixSig id="1" lv="1" sid="14" offset="0.006" profit="0.0075" stop="0.065" prot_stop="0.067">
       <Ind id="1" name="td"/>
       <Ind id="2" name="boll" arg="24"/>
       <Ind id="3" name="rsi" arg="8" up="70" dn="30"/>
       <Ind id="4" name="kdj" arg="28" up="80" dn="20"/>
     </MixSig>
-    <MixSig id="2" lv="2" sid="10" offset="0.006" profit="0.007" stop="0.07" prot_stop="0.075">
+    <MixSig id="2" lv="2" sid="10" offset="0.006" profit="0.007" stop="0.07" prot_stop="0.072">
       <Ind id="1" name="td"/>
       <Ind id="2" name="boll" arg="36"/>
       <Ind id="3" name="rsi" arg="8" up="70" dn="30"/>

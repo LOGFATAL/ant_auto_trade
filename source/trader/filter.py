@@ -5,6 +5,7 @@ import enum
 from decimal import Decimal
 
 from common import Singleton
+from common.defines import correct_type as ct
 from config.cfg_mix_sig import MixSigConfig
 
 
@@ -91,11 +92,14 @@ class Filter(metaclass=Singleton):
         return float(Clamp(val, min_n, max_n))
     
     
-    def CalcPrice(self, price: float, sig: int, is_stop: int = 0) -> float:
+    def CalcPrice(self, price: float, sig: int, corr_type: ct = ct.IP) -> float:
         step, min_prc, max_prc = self.GetPriceInfo()
         calc_price = self._Calc(price, step, min_prc, max_prc)
         
-        match = re.match(r'(前|后)(\d+)', self.corr_rules[is_stop])
+        if corr_type == ct.IP:
+            return calc_price
+        
+        match = re.match(r'(前|后)(\d+)', self.corr_rules[corr_type.value])
         if not match: return calc_price
 
         side, corr_coef = match.groups()
@@ -104,9 +108,10 @@ class Filter(metaclass=Singleton):
         
         cmp_price = int(price * (10 ** dcount))
         temp_price = cmp_price // 10 * 10
-
+        
         side = 1 if side == '前' else -1
-        side = side if is_stop == 0 else -side
+        sig = sig if corr_type != ct.AP else -sig
+        side = side if corr_type == ct.SP else -side
         if sig == 1:
             if side == 1:
                 temp_price += corr_coef
