@@ -57,7 +57,7 @@ class PlatDingTalk():
         
         rules: list[str] = MixSigConfig().correct_rules.split(',')
         side = f'持仓方向: 单向持仓'
-        prules = f'定价规则: 盈-{rules[0]} \ 补-{rules[1]} \ 损-{rules[2]}'
+        prules = f'定价规则: 盈-{rules[0]}, 补-{rules[1]}, 损-{rules[2]}'
         
         def GetMixStr() -> str:
             res_str = ''
