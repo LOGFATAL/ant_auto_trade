@@ -84,12 +84,16 @@ class Order:
 
     # befor trade
     def GetPrice(self) -> float:
+        if 'price' not in self.info:
+            return 0.0
         return float(self.info['price'])
     
     def SetPrice(self, price: float) -> None:
         self.info['price'] = price
     
     def GetQuantity(self) -> float:
+        if 'quantity' not in self.info:
+            return 0.0
         return float(self.info['quantity'])
     
     def SetQuantity(self, quantity: float) -> None:
@@ -98,7 +102,11 @@ class Order:
     
     # after trade
     def GetAvgPrice(self) -> float:
+        if 'avgPrice' not in self.callback_msg:
+            return 0.0
         return float(self.callback_msg['avgPrice'])
     
     def GetExecutedQty(self) -> float:
+        if 'executedQty' not in self.callback_msg:
+            return 0.0
         return float(self.callback_msg['executedQty'])
