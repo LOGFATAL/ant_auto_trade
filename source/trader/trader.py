@@ -118,7 +118,7 @@ class Trader:
         elif order.type == df.order_type.TAKE_PROFIT:
             # 止盈
             org_price = price * (1 + self.cfg.profit * self.sig)
-            eff_price = self.filter.CalcPrice(org_price, self.sig)
+            eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.PP)
             logger.info(f'create profit order, avg_price: {price}, org_price: {org_price}, eff_price: {eff_price}')
             
             order.idx = 0
