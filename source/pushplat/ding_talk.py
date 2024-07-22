@@ -105,16 +105,20 @@ class PlatDingTalk():
                 '等级': f'> **等级:** {g_lv_tmp[trader.lv].value}\n\n',
                 '项目': project,
                 '数量': qty,
+                '本金': f'> **本金:** {trader.balance:.4f} USDT\n\n',
                 '买入': detail,
                 '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
-                '本金': f'> **本金:** {trader.balance:.4f} USDT\n\n',
+                '后补': f'> **后补:** {trader.GetNextOrderPrice(order.cid)} USDT\n\n',
                 '时间': time
             }
             title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
         elif order.type == order_type.LIMIT:
             # 补仓提醒
             emj = EMJ.AP.value
-            femj = ''  if order.idx != list(trader.orders.values())[-1].idx else EMJ.FP.value
+            stop_flag = order.idx == list(trader.orders.values())[-1].idx
+            femj = EMJ.FP.value if stop_flag else ''
+            next_str = '止损' if stop_flag else '后补'
+            next_price = trader.stop_order.GetPrice() if stop_flag else trader.GetNextOrderPrice(order.cid)
             content = {
                 '标题': f'### {emj}**补仓提醒**{emj}\n\n',
                 '补仓': f'> **补仓:** {order.idx} / {len(trader.orders) - 1}次{femj}\n\n',
@@ -122,8 +126,9 @@ class PlatDingTalk():
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '买入': detail,
-                '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
                 '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
+                '止盈': f'> **止盈:** {trader.profit_order.GetPrice()} USDT\n\n',
+                '后补': f'> **{next_str}:** {next_price:.5f} USDT\n\n',
                 '时间': time
             }
             title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.orders) - 1}仓{femj}'

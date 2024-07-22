@@ -293,6 +293,17 @@ class Trader:
         return list(self.orders.values())[0]
     
     
+    def GetNextOrderPrice(self, order_cid: str) -> float:
+        order_iter = iter(self.orders.items())
+        for cid, _ in order_iter:
+            if cid != order_cid:
+                continue
+            
+            next_item = next(order_iter, None)
+        
+        return 0.0 if not next_item else next_item[1].GetPrice()
+
+    
     def GetStopInfo(self) -> tuple[Order, str]:
         if self.revese_order and self.revese_order.status == df.order_status.FILLED:
             close_type = '市价平仓'
@@ -311,14 +322,16 @@ class Trader:
 
     
     def GetAvgPrice(self) -> float:
-        avg_price = []
+        cum_quote = 0.0
+        executed_qty = 0.0
         for order in self.orders.values():
             if order.status != df.order_status.FILLED:
                 break
             
-            avg_price.append(order.GetAvgPrice())
+            cum_quote += order.GetCumQuote()
+            executed_qty += order.GetExecutedQty()
             logger.info(f'GetAvgPrice: befor_trade: {order.GetPrice()}, after_trade: {order.GetAvgPrice()}, Simple: {order.GetSimple()}')
-        return sum(avg_price) / len(avg_price)
+        return cum_quote / executed_qty
     
     
     def GetOrderTime(self) -> int:

@@ -106,6 +106,11 @@ class Order:
             return 0.0
         return float(self.callback_msg['avgPrice'])
     
+    def GetCumQuote(self) -> float:
+        if 'cumQuote' not in self.callback_msg:
+            return 0.0
+        return float(self.callback_msg['cumQuote'])
+    
     def GetExecutedQty(self) -> float:
         if 'executedQty' not in self.callback_msg:
             return 0.0

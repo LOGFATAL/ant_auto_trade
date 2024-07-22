@@ -1,16 +1,12 @@
-from enum import Enum
+my_dict = {'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5}
 
-# 定义一个枚举类型
-class Numbers(Enum):
-    ONE = 1
-    TWO = 2
-    THREE = 3
+# 获取键值对的迭代器
+iterator = iter(my_dict.items())
 
-# 要判断的数
-number_to_check = 2
-
-# 判断数是否在枚举中
-if number_to_check in Numbers.value:
-    print(f"{number_to_check} 在枚举中")
-else:
-    print(f"{number_to_check} 不在枚举中")
+for key, value in iterator:
+    if key == 'b':
+        # 返回 'b' 后面的迭代器
+        next_item = next(iterator, None)
+        if next_item is not None:
+            print(next_item[1])  # 输出：('c', 3)
+        break
