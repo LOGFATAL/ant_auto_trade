@@ -49,6 +49,7 @@ class AntAutoTrade:
         self.record_counts = len(pd.read_csv(self.record_file)) if os.path.exists(self.record_file) else 0
         
         kwargs = {}
+        kwargs["timeout"] = 5
         api_key, api_secret, dt_secret, dt_webhook = '', '', '', ''
         if int(os.getenv("TEST_MODE")): 
             kwargs["base_url"] = os.getenv("TEST_URL")
@@ -231,7 +232,7 @@ class AntAutoTrade:
             
             self.status = self.trader.ConfirmOrder(res)
             # if cmp_status != order.status:
-            # logger.info(f'Trading {opt}: \t{order.GetSimple()}')
+            logger.info(f'Trading {opt}: \t{order.GetSimple()}')
                 
             if self.status == df.app_status.error or self.status == df.app_status.statement:
                 break

@@ -119,7 +119,7 @@ class Trader:
             # 止盈
             org_price = price * (1 + self.cfg.profit * self.sig)
             eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.PP)
-            logger.info(f'create profit order, avg_price: {price}, org_price: {org_price}, eff_price: {eff_price}')
+            # logger.info(f'create profit order, avg_price: {price}, org_price: {org_price}, eff_price: {eff_price}')
             
             order.idx = 0
             order.side = df.order_side(-self.sig)
@@ -330,7 +330,7 @@ class Trader:
             
             cum_quote += order.GetCumQuote()
             executed_qty += order.GetExecutedQty()
-            logger.info(f'GetAvgPrice: befor_trade: {order.GetPrice()}, after_trade: {order.GetAvgPrice()}, Simple: {order.GetSimple()}')
+            # logger.info(f'GetAvgPrice: befor_trade: {order.GetPrice()}, after_trade: {order.GetAvgPrice()}, Simple: {order.GetSimple()}')
         return cum_quote / executed_qty
     
     
