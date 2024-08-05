@@ -258,6 +258,7 @@ class AntAutoTrade:
         
         self.status = df.app_status.sigcalc
         if res: return
+        if MixSigConfig().lose_delay == 0: return
         
         self.status = df.app_status.prepare
         self.launch_time = int(time.time())
