@@ -59,6 +59,7 @@ class PlatDingTalk():
         side = f'持仓方向: 单向持仓'
         prules = f'定价规则: 盈-{rules[0]}, 补-{rules[1]}, 损-{rules[2]}'
         
+        lose_rules = ''
         if MixSigConfig().lose_delay != 0:
             lose_rules = f', 输单后 {MixSigConfig().lose_delay}分钟内不开单\n\n'
         
