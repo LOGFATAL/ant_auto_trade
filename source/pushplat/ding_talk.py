@@ -200,5 +200,5 @@ class PlatDingTalk():
         for key, value in report_dict.items():
             content[key] = f'> **{key}:** {value}\n\n'
             
-        title = f'{emj}量化日报_{symbol.replace('USDT', '')}_am8:00'
+        title = f"{emj}量化日报_{symbol.replace('USDT', '')}_am8:00"
         self.Push(title, ''.join(content.values()))
