@@ -93,7 +93,7 @@ class record_col(Enum):
     open_price          = '开仓价格'
     stop_price          = '平仓价格'
     add_counts          = '补仓次数'
-
+    
 
 if __name__ == '__main__':
     print(order_status('A'))

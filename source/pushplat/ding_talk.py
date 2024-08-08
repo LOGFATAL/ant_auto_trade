@@ -9,7 +9,7 @@ from common.defines import order_type, order_status
 from config.cfg_mix_sig import MixSigConfig
 
 """
-🔥💧🌀🚫⚠️💬
+🔥💧🌀🚫⚠️💬⭐
 🟦🟩🟧🟥🟨🟪🟫
 """
 
@@ -20,6 +20,7 @@ class EMJ(enum.Enum):
     PP    = '🌀'         # 平仓
     WARN  = '🚫'         # 错误
     START = '💬'         # 启动
+    RPT   = '⭐'         # 日报
     LV1   = '🔵'         # 信号1
     LV2   = '🟢' * 2     # 信号2
     LV3   = '🟠' * 3     # 信号3
@@ -82,7 +83,7 @@ class PlatDingTalk():
             '项目': f'> **项目:** {app.symbol} {app.leverage}x\n\n',
             '详情': f'> **详情:** {side} | {prules}\n\n',
             '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n',
-            '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行{lose_rules}',
+            '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
             '信号': GetMixStr(),
         }
         title = f"{emj}启动提醒_{app.symbol.replace('USDT', '')}"
@@ -190,4 +191,14 @@ class PlatDingTalk():
         }
 
         title = f'{emj}错误提醒_{trader.symbol}_{trader.lv}'
+        self.Push(title, ''.join(content.values()))
+        
+        
+    def PushReportMessage(self, symbol: str, report_dict: dict) -> None:
+        emj = EMJ.RPT.value
+        content = {'标题' : f'### {emj}**AATS 量化日报**{emj}\n\n'}
+        for key, value in report_dict.items():
+            content[key] = f'> **{key}:** {value}\n\n'
+            
+        title = f'{emj}量化日报_{symbol.replace('USDT', '')}_am8:00'
         self.Push(title, ''.join(content.values()))

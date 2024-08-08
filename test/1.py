@@ -1,12 +1,16 @@
-my_dict = {'a': 1, 'b': 2, 'c': 3, 'd': 4, 'e': 5}
+import os
+import time
+import enum
+import redis
+import pandas as pd
+from datetime import datetime
 
-# 获取键值对的迭代器
-iterator = iter(my_dict.items())
+client = redis.Redis(host='localhost', port=6379)
+cur_time = int(time.time())
+old_time = int(client.get('report')) if client.keys('report') else 0
 
-for key, value in iterator:
-    if key == 'b':
-        # 返回 'b' 后面的迭代器
-        next_item = next(iterator, None)
-        if next_item is not None:
-            print(next_item[1])  # 输出：('c', 3)
-        break
+cur_date = datetime.fromtimestamp(cur_time)
+old_date = datetime.fromtimestamp(old_time)
+
+if old_date.date() == cur_date.date():
+    return False
