@@ -45,6 +45,9 @@ class ErrorHandler(metaclass=Singleton):
         if e.error_code == -2021:
             self.app.trader.ReverseOpenOrder(args[1])
             return True
+        elif e.error_code == -1021:
+            logger.error(f'known error: {e.error_code}, {e.error_message}')
+            return True
         else:
             logger.error(f'Unhandled error: {e.error_code}, {e.error_message}')
             return False

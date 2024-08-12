@@ -40,6 +40,7 @@ class Report:
     
     def Run(self) -> None:
         while True:
+            res = self.Analysis()
             if self.Check():
                 res = self.Analysis()
                 self.pushplat.PushReportMessage(self.symbol, res)
@@ -70,7 +71,7 @@ class Report:
         df[col.cost_time.value] = df[col.cost_time.value].dt.total_seconds()
         
         # 运行天数
-        launch_days = df[col.open_time.value].dt.date.nunique()
+        time_diff = pd.to_datetime(datetime.now()) - df.iloc[0][col.open_time.value]
         
         # 总回报
         profit_rate = df[col.profit.value].sum() / df.iloc[0][col.balance.value]
@@ -85,7 +86,7 @@ class Report:
         report_dict: dict = {}
         report_dict[rpt_col.project.value]        = 'DOGEUSDT'
         report_dict[rpt_col.leverage.value]       = f'{os.getenv("LEVERAGE")}x'
-        report_dict[rpt_col.launch_days.value]    = f'{launch_days}天(每日8点更新)'
+        report_dict[rpt_col.launch_days.value]    = f'{time_diff.days - 1}天(每日8点更新)'
         report_dict[rpt_col.profit_rate.value]    = f'{profit_rate * 100:.2f}%'
         report_dict[rpt_col.win_rate.value]       = f'{total_win_rate * 100:.2f}%'
         report_dict[rpt_col.open_times.value]     = f'{df.shape[0]}次'
