@@ -40,7 +40,6 @@ class Report:
     
     def Run(self) -> None:
         while True:
-            res = self.Analysis()
             if self.Check():
                 res = self.Analysis()
                 self.pushplat.PushReportMessage(self.symbol, res)
