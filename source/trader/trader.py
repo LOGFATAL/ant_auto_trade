@@ -206,7 +206,7 @@ class Trader:
             return df.app_status.error
         
         if df.order_status(msg['status']) != order.status:
-            logger.info(f'ConfirmOrder:\t{order.GetSimple()}')
+            logger.info(f'ConfirmOrder:\t{order.GetSimple()} turn to {msg["status"]}')
         
         order.Update(msg)
         if order.status == df.order_status.NEW or \
