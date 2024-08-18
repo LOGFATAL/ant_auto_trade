@@ -14,6 +14,17 @@ class app_status(Enum):
     statement = auto()
 
 
+# ding talk
+@unique
+class dt_bot(Enum):
+    order       = 1
+    report      = 2
+    signal      = 3
+    public      = 4
+    private     = 5
+    test1       = 6
+    
+
 # normal
 @unique
 class ekline(Enum):

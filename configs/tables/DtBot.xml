@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Root domain="https://oapi.dingtalk.com/robot/send?access_token=">
+    
+    <Bot id="1" name="U本订单"
+    secret="SECb4299f67cf2c32e4265a9348ebfc2456ccdc61cf07c49db8dbbfe5148e71511f"
+    webhook="960945dc5c1e08cb5a8ebf77602437ff712861061f8310f2b9d5ffbe1338c399"/>
+
+    <Bot id="2" name="U本日报"
+    secret="SECbdfe5d5196ee8770425e67bec2edbe08c6b177fcbb5bcab839225e170c306d14"
+    webhook="70cc65e360581cd4783774860d9a60aee21a2028dbfdade74c28362d06d91597"/>
+    
+    <Bot id="3" name="精准信号"
+    secret="SEC44ed6e58705c33a961e7ae0a1533b624b0ff067f773b8c1d6b69a468549498d0"
+    webhook="9df242829dc73e2aaf7e72e64b44ddcddd645dd876fa765ecc2717585e75cb11"/>
+    
+    <Bot id="4" name="公域"
+    secret="SEC3d15f2aaf4074c0c3c480ac1c29ba8ca342fa3bef48c7618ab721ac48893e641"
+    webhook="a4336b312c1c931c0f1c45dec82d4528efaaa8c9ffb95e964e4820e8d914df21"/>
+    
+    <Bot id="5" name="私域"
+    secret="SEC99c4625b1a6dbe1449b6378e391b459ab0ed0ffaa23f6836e62c46f7d088ff84"
+    webhook="02652b7eb300f1af31cfc2f74f3146cc484ecabc3dcdd19215c1b1eae54efa5c"/>
+    
+    <Bot id="6" name="测试1"
+    secret="SEC11488777197e045962c9eeb7aa6bee13e20d4b1a05f512c650429b14a1273fa1"
+    webhook="faad8c359f92d1f83c997df597b409ed636605047cc08bd746db0060033167c7"/>
+
+</Root>

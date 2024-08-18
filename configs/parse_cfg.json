@@ -1,6 +1,7 @@
 {
     "parse_all": false,
     "parse_list": [
+        "DtBot.xml",
         "MixSig.xml"
     ]
 }
