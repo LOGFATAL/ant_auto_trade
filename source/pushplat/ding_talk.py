@@ -9,7 +9,7 @@ from common.defines import order_type, order_status
 from config.cfg_mix_sig import MixSigConfig
 
 """
-🔥💧🌀🚫⚠️💬⭐
+🔥💧🌀🚫⚠️💬⭐⁉️
 🟦🟩🟧🟥🟨🟪🟫
 """
 
@@ -21,6 +21,7 @@ class EMJ(enum.Enum):
     WARN  = '🚫'         # 错误
     START = '💬'         # 启动
     RPT   = '⭐'         # 日报
+    DAE   = '⁉️'         # 守护进程
     LV1   = '🔵'         # 信号1
     LV2   = '🟢' * 2     # 信号2
     LV3   = '🟠' * 3     # 信号3
@@ -192,13 +193,23 @@ class PlatDingTalk():
 
         title = f'{emj}错误提醒_{trader.symbol}_{trader.lv}'
         self.Push(title, ''.join(content.values()))
-        
-        
+
+
+    def PushDaemonMessage(self, status: str, report_dict: dict) -> None:
+        emj = EMJ.DAE.value
+        content = {'标题' : f'### {emj}**状态提醒**{emj}\n\n'}
+        for key, value in report_dict.items():
+            content[key] = f'> **{key}:** {value}\n\n'
+
+        title = f"{emj}状态提醒_{status}"
+        self.Push(title, ''.join(content.values()))
+
+
     def PushReportMessage(self, symbol: str, report_dict: dict) -> None:
         emj = EMJ.RPT.value
         content = {'标题' : f'### {emj}**AATS 量化日报**{emj}\n\n'}
         for key, value in report_dict.items():
             content[key] = f'> **{key}:** {value}\n\n'
-            
+
         title = f"{emj}量化日报_{symbol.replace('USDT', '')}_am8:00"
         self.Push(title, ''.join(content.values()))

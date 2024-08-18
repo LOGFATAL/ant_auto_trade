@@ -1,16 +1,28 @@
-{'orderId': 4043270996, 'symbol': 'BTCUSDT', 'status': 'NEW', 'clientOrderId': '1', 'price': '0.00', 'avgPrice': '0.00', 'origQty': '0.010', 'executedQty': '0.000', 'cumQty': '0.000', 'cumQuote': '0.00000', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0.00', 'workingType': 'CONTRACT_PRICE', 'priceProtect': False, 'origType': 'MARKET', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'updateTime': 1718123546004}
------------------------------------
-{'orderId': 4043270996, 'symbol': 'BTCUSDT', 'status': 'FILLED', 'clientOrderId': '1', 'price': '0.00', 'avgPrice': '68123.80000', 'origQty': '0.010', 'executedQty': '0.010', 'cumQuote': '681.23800', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0.00', 'workingType': 'CONTRACT_PRICE', 'priceProtect': False, 'origType': 'MARKET', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'time': 1718123545979, 'updateTime': 1718123546004}
------------------------------------
-{'orderId': 4043270997, 'symbol': 'BTCUSDT', 'status': 'NEW', 'clientOrderId': '2', 'price': '0.00', 'avgPrice': '0.00', 'origQty': '0.010', 'executedQty': '0.000', 'cumQty': '0.000', 'cumQuote': '0.00000', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0.00', 'workingType': 'CONTRACT_PRICE', 'priceProtect': False, 'origType': 'MARKET', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'updateTime': 1718123546356}
------------------------------------
-{'orderId': 4043270997, 'symbol': 'BTCUSDT', 'status': 'FILLED', 'clientOrderId': '2', 'price': '0.00', 'avgPrice': '68123.80000', 'origQty': '0.010', 'executedQty': '0.010', 'cumQuote': '681.23800', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0.00', 'workingType': 'CONTRACT_PRICE', 'priceProtect': False, 'origType': 'MARKET', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'time': 1718123546355, 'updateTime': 1718123546356}
------------------------------------
-{'orderId': 4043270996, 'symbol': 'BTCUSDT', 'status': 'FILLED', 'clientOrderId': '1', 'price': '0.00', 'avgPrice': '68123.80000', 'origQty': '0.010', 'executedQty': '0.010', 'cumQuote': '681.23800', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0.00', 'workingType': 'CONTRACT_PRICE', 'priceProtect': False, 'origType': 'MARKET', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'time': 1718123545979, 'updateTime': 1718123546004}
------------------------------------
 
-G:\github\ant_auto_trade\source>
+# proxy_host = '127.0.0.1'
+# proxy_port = '9870'
+# os.environ['HTTP_PROXY'] = f'http://{proxy_host}:{proxy_port}'
+# os.environ['HTTPS_PROXY'] = f'http://{proxy_host}:{proxy_port}'
 
-G:\github\ant_auto_trade\source>
-G:\github\ant_auto_trade\source> G: && cd G:\github\ant_auto_trade/source && cmd /C ""g:\Program Files\Python312\python.exe" c:\Users\a9158\.vscode\extensions\ms-python.debugpy-2024.6.0-win32-x64\bundled\libs\debugpy\adapter/../..\debugpy\launcher 52515 -- G:\github\ant_auto_trade\test\exch_test.py "
-[{'orderId': 4043270996, 'symbol': 'BTCUSDT', 'status': 'FILLED', 'clientOrderId': '1', 'price': '0', 'avgPrice': '68123.80000', 'origQty': '0.010', 'executedQty': '0.010', 'cumQuote': '681.23800', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0', 'workingType': 'CONTRACT_PRICE', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'priceProtect': False, 'origType': 'MARKET', 'time': 1718123545979, 'updateTime': 1718123546004}, {'orderId': 4043270997, 'symbol': 'BTCUSDT', 'status': 'FILLED', 'clientOrderId': '2', 'price': '0', 'avgPrice': '68123.80000', 'origQty': '0.010', 'executedQty': '0.010', 'cumQuote': '681.23800', 'timeInForce': 'GTC', 'type': 'MARKET', 'reduceOnly': False, 'closePosition': False, 'side': 'SELL', 'positionSide': 'BOTH', 'stopPrice': '0', 'workingType': 'CONTRACT_PRICE', 'priceMatch': 'NONE', 'selfTradePreventionMode': 'NONE', 'goodTillDate': 0, 'priceProtect': False, 'origType': 'MARKET', 'time': 1718123546355, 'updateTime': 1718123546356}]
+# client = UMFutures("5501eff1e40d90d04c1d9ee3131c0fa155dec60fc03f1d89283693dd3811dee9",
+#                    "06a18b56141ca6e81bc3a8a4075a8d8cc9bbd2f29f7a631ae276bd430ad5acbc",
+#                    base_url="https://testnet.binancefuture.com")
+# client = UMFutures("WVHILbXAjuoRerXozFVoiQ7cjMZTiltUtGyO0BOMUR77qbfKwWiNUASLZwCfHbKi",
+#                    "PKpwia5Sp10LkSFVtsQbH5dKgQCfwgNsVyFPvBXMGWDjqbA62aZr8DKTHlJGaFsR")
+# client = UMFutures(base_url="https://testnet.binancefuture.com")
+# res = client.balance()
+# res = client.klines('DOGEUSDT', '1d', limit=10)
+# a = int(time.time()) * 1000
+# res = client.get_account_trades('ETHUSDT', startTime=1718634740477)
+# res = client.get_account_trades('ETHUSDT', fromId=128062278)
+# @expections_handler
+# def Query() -> dict:
+#     res = client.query_order(symbol='DOGEUSDT', orderId=123456789)
+#     if len(res) == 0:
+#         return {}
+    
+#     return res
+Traceback (most recent call last):
+  File "/home/test.py", line 6, in <module>
+    a = a / 0
+ZeroDivisionError: division by zero

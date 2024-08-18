@@ -1,36 +1,55 @@
 #!/bin/bash
 
-# 检查 aats.py 进程是否正在运行
+# 文件名
+ENV_FILE=".env"
+
+# 检查 .env 文件是否存在
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "Error: $ENV_FILE does not exist."
+  exit 1
+fi
+
+# 读取 APP_NAME 的值
+APP_NAME=$(grep '^APP_NAME=' "$ENV_FILE" | cut -d '=' -f 2 | tr -d '"')
+
+echo "APP_NAME is: $APP_NAME"
+
+
+
+# 检查 app 进程是否正在运行
 is_running() {
-    pgrep -f "aats.py" > /dev/null
+    pgrep -f "$APP_NAME" > /dev/null
 }
 
-# 启动 aats.py 进程
+# 启动 app 进程
 start() {
     if is_running; then
-        echo "aats.py is already running."
+        echo "$APP_NAME is already running."
     else
-        echo "Starting aats.py..."
+        echo "Starting $APP_NAME..."
         cd ./source || exit
-        nohup python3.9 -u aats.py > output.log &
-        echo "aats.py started."
+        nohup python3.9 -u $APP_NAME > output.log &
+        cd ./app || exit
+        python3.9 daemon.py &
+        echo "$APP_NAME & daemon started."
     fi
 }
 
-# 停止 aats.py 进程
+# 停止 app 进程
 stop() {
     if is_running; then
-        echo "Stopping aats.py..."
-        pkill -f "aats.py"
-        echo "aats.py stopped."
+        echo "Stopping $APP_NAME..."
+        pkill -f "$APP_NAME"
+        pkill -f "$APP_NAME.daemon"
+        echo "$APP_NAME stopped."
     else
-        echo "aats.py is not running."
+        echo "$APP_NAME is not running."
     fi
 }
 
-# 重启 aats.py 进程
+# 重启 app 进程
 restart() {
-    echo "Restarting aats.py..."
+    echo "Restarting $APP_NAME..."
     stop
     start
 }

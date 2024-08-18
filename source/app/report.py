@@ -4,12 +4,16 @@ import enum
 import redis
 import pandas as pd
 from datetime import datetime
+from dotenv import load_dotenv
+from setproctitle import setproctitle
 
 import common.utils as utils
 from pushplat import PlatDingTalk
 from common.defines import record_col as col
 
-    
+load_dotenv()
+setproctitle(os.getenv("APP_NAME") + '.report')
+
 @enum.unique
 class rpt_col(enum.Enum):
     project             = '量化产品'
@@ -94,4 +98,8 @@ class Report:
         report_dict[rpt_col.avg_time.value]       = f'平均时长({utils.ConvertTime(avg_cost_time)})'
         
         return report_dict
-    
+
+
+if __name__ == '__main__':
+    app = Report()
+    app.Run()
