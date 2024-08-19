@@ -25,7 +25,7 @@ start() {
     else
         echo "Starting $APP_NAME & daemon..."
         cd ./source || exit
-        nohup python3.9 -u $APP_NAME > output.log &
+        nohup python3.9 -u aats.py > output.log &
         python3.9 daemon.py &
         echo "$APP_NAME & daemon started."
     fi
