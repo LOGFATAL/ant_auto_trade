@@ -23,6 +23,8 @@ class AntAutoTrade:
         self.symbol: str = ''
         self.leverage: int = 1
         self.cur_price: float = 0.0
+        self.loop_delay: float = 0.0
+        self.tarde_suspend: int = 0
         # record
         self.record_file: str = ''
         self.record_counts: int = 0
@@ -43,7 +45,9 @@ class AntAutoTrade:
     def Init(self) -> None:
         self.symbol = os.getenv('SYMBOL')
         self.leverage = int(os.getenv('LEVERAGE', 1))
+        self.loop_delay = float(os.getenv('LOOP_DELAY', 0.5))
         self.launch_delay = int(os.getenv('LAUNCH_DELAY', 60))
+        self.tarde_suspend = int(os.getenv('TRADE_SUSPEND', 0))
         
         self.record_file = f'{utils.GetRootPath()}/record/{self.symbol}.csv'
         self.record_counts = len(pd.read_csv(self.record_file)) if os.path.exists(self.record_file) else 0
@@ -177,8 +181,53 @@ class AntAutoTrade:
         if time_now - self.launch_time < self.launch_delay:
             return
         
-        self.status = df.app_status.sigcalc
-        logger.info('prepare done...')
+        self.Suspend()
+
+
+    def Suspend(self) -> None:
+        from datetime import datetime, timedelta
+        now = datetime.now()
+        
+        # Monday is 0, Sunday is 6
+        current_day = now.weekday()
+        
+        now_1200 = datetime.combine(now, datetime.min.time())
+        sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
+        mon_830 = sun_830 + timedelta(days=1)
+
+        # 在时间内
+        if sun_830 <= now <= mon_830:
+            if self.status == df.app_status.suspend:
+                return
+            
+            self.status == df.app_status.suspend
+            self.loop_delay = self.launch_delay
+            
+            from .daemon import dae_col
+            status = '暂停'
+            msg: dict = {
+                dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
+                dae_col.status.value    : status,
+                dae_col.reason.value    : '周日8:30 ~ 周一8:30 不开单',
+            }
+            self.pushplat.PushDaemonMessage(status, msg)
+        else:
+            if self.status != df.app_status.suspend:
+                return
+            
+            self.status = df.app_status.sigcalc
+            self.loop_delay = float(os.getenv('LOOP_DELAY', 0.5))
+            for kline in self.klines.values():
+                kline.Reset()
+                
+            from .daemon import dae_col
+            status = '恢复'
+            msg: dict = {
+                dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
+                dae_col.status.value    : status,
+                dae_col.reason.value    : '不开单状态结束',
+            }
+            self.pushplat.PushDaemonMessage(status, msg)
 
 
     def SigCalc(self) -> None:
@@ -314,8 +363,9 @@ class AntAutoTrade:
         self.pushplat.PushStartMessage(self)
         
         while True:
-            # fetch klines
-            self.FetchKlines()
+            if self.status != df.app_status.suspend:
+                # fetch klines
+                self.FetchKlines()
             
             if self.status == df.app_status.error:
                 # error
@@ -323,6 +373,9 @@ class AntAutoTrade:
             elif self.status == df.app_status.prepare:
                 # prepare to launch
                 self.Prepare()
+            elif self.status == df.app_status.suspend:
+                # tarde suspend
+                self.Suspend()
             elif self.status == df.app_status.sigcalc:
                 # signal calculating
                 self.SigCalc()
@@ -333,5 +386,4 @@ class AntAutoTrade:
                 # statement
                 self.Statement()
             
-            
-            time.sleep(0.5)
+            time.sleep(self.loop_delay)

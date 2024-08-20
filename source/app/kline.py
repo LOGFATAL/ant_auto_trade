@@ -9,6 +9,9 @@ class Kline:
     def __init__(self, itv: str) -> None:
         self.itv: str = itv
         self.df: pd.DataFrame = pd.DataFrame(columns=[col.name for col in defines.ekline])
+        
+    def Reset(self) -> None:
+        self.df.drop(self.df.index, inplace=True)
 
     def GetArgs(self) -> dict:
         res_dict = {'interval': self.itv, 'limit': 1 if len(self.df) > 0 else 50}

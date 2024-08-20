@@ -14,8 +14,7 @@ setproctitle(os.getenv("APP_NAME") + '.daemon')
 class dae_col(enum.Enum):
     app_name            = '量化程序'
     status              = '进程状态'
-    trace_back          = '错误信息'
-    log_info            = '日志信息'
+    reason              = '提醒原因'
 
 
 class Daemon:
@@ -53,7 +52,7 @@ class Daemon:
         report_dict: dict = {}
         report_dict[dae_col.app_name.value]       = self.app_name
         report_dict[dae_col.status.value]         = status
-        report_dict[dae_col.trace_back.value]     = self.GetTraceBack()
+        report_dict[dae_col.reason.value]         = self.GetTraceBack()
         
         self.pushplat.PushDaemonMessage(status, report_dict)
 

@@ -9,7 +9,7 @@ from common.defines import order_type, order_status
 from config.cfg_mix_sig import MixSigConfig
 
 """
-🔥💧🌀🚫⚠️💬⭐⁉️
+🔥💧🌀🚫⚠️💬⭐⏰
 🟦🟩🟧🟥🟨🟪🟫
 """
 
@@ -21,7 +21,7 @@ class EMJ(enum.Enum):
     WARN  = '🚫'         # 错误
     START = '💬'         # 启动
     RPT   = '⭐'         # 日报
-    DAE   = '⁉️'         # 守护进程
+    DAE   = '⏰'         # 守护进程
     LV1   = '🔵'         # 信号1
     LV2   = '🟢' * 2     # 信号2
     LV3   = '🟠' * 3     # 信号3
