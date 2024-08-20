@@ -181,6 +181,7 @@ class AntAutoTrade:
         if time_now - self.launch_time < self.launch_delay:
             return
         
+        self.status = df.app_status.sigcalc
         self.Suspend()
 
 
