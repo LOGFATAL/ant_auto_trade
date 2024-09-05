@@ -36,7 +36,7 @@ class Daemon:
             # 替换为你的程序命令
             try:
                 # 检查程序是否在运行
-                result = subprocess.run(['pgrep', self.app_name], stdout=subprocess.PIPE)
+                result = subprocess.run(['pgrep', f'{self.app_name}.main'], stdout=subprocess.PIPE)
                 if not result.stdout:
                     self.SendMessage()
             except Exception as e:
