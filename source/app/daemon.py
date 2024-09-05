@@ -10,6 +10,7 @@ from pushplat import PlatDingTalk
 load_dotenv()
 setproctitle(os.getenv("APP_NAME") + '.daemon')
 
+print(os.getcwd())
 @enum.unique
 class dae_col(enum.Enum):
     app_name            = '量化程序'
@@ -54,14 +55,14 @@ class Daemon:
         report_dict[dae_col.status.value]         = status
         report_dict[dae_col.reason.value]         = self.GetTraceBack()
         
-        self.pushplat.PushDaemonMessage(status, report_dict)
+        #self.pushplat.PushDaemonMessage(status, report_dict)
 
 
     def GetTraceBack(self) -> str:
-        if not os.path.exists('../output.log'):
+        if not os.path.exists('output.log'):
             return "output.log file not found."
         
-        with open('../output.log', 'r') as file:
+        with open('output.log', 'r') as file:
             lines = file.readlines()
         
         begin_flag = None
