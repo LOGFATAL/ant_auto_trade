@@ -71,6 +71,9 @@ class Daemon:
                 begin_flag = i
                 break
         
+        if begin_flag is None:
+            return "output.log is empty"
+        
         begin_flag = abs(begin_flag - len(lines) + 1)
         if begin_flag is not None:
             traceback_content = '|split|'.join(lines[begin_flag:])
