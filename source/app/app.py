@@ -186,6 +186,9 @@ class AntAutoTrade:
 
 
     def Suspend(self) -> None:
+        if not self.tarde_suspend:
+            return
+        
         from datetime import datetime, timedelta
         now = datetime.now()
         
@@ -193,8 +196,11 @@ class AntAutoTrade:
         current_day = now.weekday()
         
         now_1200 = datetime.combine(now, datetime.min.time())
-        sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
-        mon_830 = sun_830 + timedelta(days=1)
+        # sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
+        # mon_830 = sun_830 + timedelta(days=1)
+        
+        sun_830 = now_1200 + timedelta(hours=13, minutes=37)
+        mon_830 = sun_830 + timedelta(minutes=5)
 
         # 在时间内
         if sun_830 <= now <= mon_830:
@@ -210,6 +216,7 @@ class AntAutoTrade:
                 dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
                 dae_col.status.value    : status,
                 dae_col.reason.value    : '周日8:30 ~ 周一8:30 不开单',
+                dae_col.loop_delay.value: f'修正为 {self.loop_delay} 秒',
             }
             self.pushplat.PushDaemonMessage(status, msg)
         else:
@@ -227,6 +234,7 @@ class AntAutoTrade:
                 dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
                 dae_col.status.value    : status,
                 dae_col.reason.value    : '不开单状态结束',
+                dae_col.loop_delay.value: f'修正为 {self.loop_delay} 秒',
             }
             self.pushplat.PushDaemonMessage(status, msg)
 
@@ -364,6 +372,8 @@ class AntAutoTrade:
         self.pushplat.PushStartMessage(self)
         
         while True:
+            self.Suspend()
+            
             if self.status != df.app_status.suspend:
                 # fetch klines
                 self.FetchKlines()
@@ -379,7 +389,8 @@ class AntAutoTrade:
                 self.Suspend()
             elif self.status == df.app_status.sigcalc:
                 # signal calculating
-                self.SigCalc()
+                #self.SigCalc()
+                pass
             elif self.status == df.app_status.trading:
                 # trading
                 self.Trading()

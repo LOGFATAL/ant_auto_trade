@@ -16,6 +16,7 @@ class dae_col(enum.Enum):
     app_name            = '量化程序'
     status              = '进程状态'
     reason              = '提醒原因'
+    loop_delay          = '进程延迟'
 
 
 class Daemon:
