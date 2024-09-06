@@ -59,7 +59,7 @@ class PlatDingTalk():
         
         rules: list[str] = MixSigConfig().correct_rules.split(',')
         side = f'持仓方向: 单向持仓'
-        prules = f'定价规则: 盈-{rules[0]}, 补-{rules[1]}, 损-{rules[2]}'
+        prules = f'规则: 盈-{rules[0]}, 补-{rules[1]}, 损-{rules[2]}'
         
         lose_rules = ''
         if MixSigConfig().lose_delay != 0:
@@ -82,7 +82,8 @@ class PlatDingTalk():
             '标题': f'### {emj}**启动提醒**{emj}\n\n',
             '本金': f'> **本金:** {app.user.balance:.6f} USDT\n\n',
             '项目': f'> **项目:** {app.symbol} {app.leverage}x\n\n',
-            '详情': f'> **详情:** {side} | {prules}\n\n',
+            '详情': f'> **详情:** {side}\n\n',
+            '定价': f'> **定价:** {prules}\n\n',
             '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n',
             '备注': f'> **备注:** 程序将在 {utils.ConvertTime(app.launch_delay)} 后开始运行\n\n',
             '信号': GetMixStr(),

@@ -194,13 +194,12 @@ class AntAutoTrade:
         
         # Monday is 0, Sunday is 6
         current_day = now.weekday()
+        if current_day != 6:
+            return
         
         now_1200 = datetime.combine(now, datetime.min.time())
-        # sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
-        # mon_830 = sun_830 + timedelta(days=1)
-        
-        sun_830 = now_1200 + timedelta(hours=13, minutes=54)
-        mon_830 = sun_830 + timedelta(minutes=5)
+        sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
+        mon_830 = sun_830 + timedelta(days=1)
 
         # 在时间内
         if sun_830 <= now <= mon_830:
@@ -389,8 +388,7 @@ class AntAutoTrade:
                 self.Suspend()
             elif self.status == df.app_status.sigcalc:
                 # signal calculating
-                #self.SigCalc()
-                pass
+                self.SigCalc()
             elif self.status == df.app_status.trading:
                 # trading
                 self.Trading()
