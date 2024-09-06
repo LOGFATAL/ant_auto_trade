@@ -207,7 +207,7 @@ class AntAutoTrade:
             if self.status == df.app_status.suspend:
                 return
             
-            self.status == df.app_status.suspend
+            self.status = df.app_status.suspend
             self.loop_delay = self.launch_delay
             
             from .daemon import dae_col
@@ -215,8 +215,8 @@ class AntAutoTrade:
             msg: dict = {
                 dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
                 dae_col.status.value    : status,
-                dae_col.reason.value    : '周日8:30 ~ 周一8:30 不开单',
                 dae_col.loop_delay.value: f'修正为 {self.loop_delay} 秒',
+                dae_col.reason.value    : '周日8:30 ~ 周一8:30 不开单',
             }
             self.pushplat.PushDaemonMessage(status, msg)
         else:
@@ -233,8 +233,8 @@ class AntAutoTrade:
             msg: dict = {
                 dae_col.app_name.value  : os.getenv('APP_NAME', 'no_name'),
                 dae_col.status.value    : status,
-                dae_col.reason.value    : '不开单状态结束',
                 dae_col.loop_delay.value: f'修正为 {self.loop_delay} 秒',
+                dae_col.reason.value    : '不开单状态结束',
             }
             self.pushplat.PushDaemonMessage(status, msg)
 
