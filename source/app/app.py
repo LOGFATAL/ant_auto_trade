@@ -199,7 +199,7 @@ class AntAutoTrade:
         # sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
         # mon_830 = sun_830 + timedelta(days=1)
         
-        sun_830 = now_1200 + timedelta(hours=13, minutes=37)
+        sun_830 = now_1200 + timedelta(hours=13, minutes=54)
         mon_830 = sun_830 + timedelta(minutes=5)
 
         # 在时间内

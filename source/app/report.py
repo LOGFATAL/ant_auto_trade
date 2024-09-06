@@ -4,15 +4,11 @@ import enum
 import redis
 import pandas as pd
 from datetime import datetime
-from dotenv import load_dotenv
-from setproctitle import setproctitle
 
 import common.utils as utils
 from pushplat import PlatDingTalk
 from common.defines import record_col as col
 
-load_dotenv()
-setproctitle(os.getenv("APP_NAME") + '.report')
 
 @enum.unique
 class rpt_col(enum.Enum):

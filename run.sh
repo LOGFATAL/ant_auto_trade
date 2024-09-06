@@ -35,7 +35,7 @@ start() {
 stop() {
     if is_running; then
         echo "Stopping $APP_NAME..."
-        pkill -f "$APP_NAME"
+        pkill -f "$APP_NAME.main"
         pkill -f "$APP_NAME.daemon"
         echo "$APP_NAME & daemon stopped."
     else

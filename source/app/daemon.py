@@ -2,15 +2,10 @@ import os
 import enum
 import time
 import subprocess
-from dotenv import load_dotenv
-from setproctitle import setproctitle
 
 from pushplat import PlatDingTalk
 
-load_dotenv()
-setproctitle(os.getenv("APP_NAME") + '.daemon')
 
-print('--------------', os.getcwd(), '--------------')
 @enum.unique
 class dae_col(enum.Enum):
     app_name            = '量化程序'
