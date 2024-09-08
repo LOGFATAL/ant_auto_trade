@@ -371,7 +371,9 @@ class AntAutoTrade:
         self.pushplat.PushStartMessage(self)
         
         while True:
-            self.Suspend()
+            if self.status != df.app_status.trading or \
+               self.status != df.app_status.statement:
+                self.Suspend()
             
             if self.status != df.app_status.suspend:
                 # fetch klines
