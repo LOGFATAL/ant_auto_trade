@@ -194,8 +194,6 @@ class AntAutoTrade:
         
         # Monday is 0, Sunday is 6
         current_day = now.weekday()
-        if current_day != 6:
-            return
         
         now_1200 = datetime.combine(now, datetime.min.time())
         sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
@@ -253,6 +251,10 @@ class AntAutoTrade:
                 break
         
         if not lv or not sig: return
+        
+        self.Suspend()
+        if self.status == df.app_status.suspend:
+            return
         
         self.status = df.app_status.trading
         self.trader.Activate(lv, sig, self.user.balance, self.leverage, self.cur_price)
@@ -371,10 +373,6 @@ class AntAutoTrade:
         self.pushplat.PushStartMessage(self)
         
         while True:
-            if self.status != df.app_status.trading or \
-               self.status != df.app_status.statement:
-                self.Suspend()
-            
             if self.status != df.app_status.suspend:
                 # fetch klines
                 self.FetchKlines()
