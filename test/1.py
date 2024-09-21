@@ -1,12 +1,6 @@
-import pandas as pd
+from binance.um_futures import UMFutures
 
-# 假设 df 是一个已有的 DataFrame
-df = pd.DataFrame({
-    'A': [1, 2, 3],
-    'B': [4, 5, 6]
-})
-
-# 清空 DataFrame
-df.drop(df.index, inplace=True)
-df.loc[0] = [1, 2]
-print(df)
+client = UMFutures("njaxw8sciWt08ntO6eLpMyyv131zlR6V0EDLq3NxSvKjEehycTwTilTZSAQcCIRt",
+                   "vul25cUe8HVZbUHjmosD25VhfxAkfRBGGaAV0yoFblvFo0j19AXpJeTOQ2vErM5U")
+res = client.get_all_orders(symbol='DOGEUSDT', startTime=1726898400000)
+print(res)

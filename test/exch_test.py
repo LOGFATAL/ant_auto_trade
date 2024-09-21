@@ -17,14 +17,24 @@ def expections_handler(func: callable) -> callable:
             print(f'{func.__name__}: OtherError {e}')
     return wrapper
 
-# proxy_host = '127.0.0.1'
-# proxy_port = '9870'
-# os.environ['HTTP_PROXY'] = f'http://{proxy_host}:{proxy_port}'
-# os.environ['HTTPS_PROXY'] = f'http://{proxy_host}:{proxy_port}'
+proxy_host = '127.0.0.1'
+proxy_port = '9870'
+os.environ['HTTP_PROXY'] = f'http://{proxy_host}:{proxy_port}'
+os.environ['HTTPS_PROXY'] = f'http://{proxy_host}:{proxy_port}'
+
+import requests
+
+# 现在所有请求都将使用这个代理
+response = requests.get('http://www.youtube.com')
+print(response.text)
 
 # client = UMFutures("5501eff1e40d90d04c1d9ee3131c0fa155dec60fc03f1d89283693dd3811dee9",
 #                    "06a18b56141ca6e81bc3a8a4075a8d8cc9bbd2f29f7a631ae276bd430ad5acbc",
 #                    base_url="https://testnet.binancefuture.com")
+# public
+client = UMFutures("njaxw8sciWt08ntO6eLpMyyv131zlR6V0EDLq3NxSvKjEehycTwTilTZSAQcCIRt",
+                   "vul25cUe8HVZbUHjmosD25VhfxAkfRBGGaAV0yoFblvFo0j19AXpJeTOQ2vErM5U")
+# um
 # client = UMFutures("WVHILbXAjuoRerXozFVoiQ7cjMZTiltUtGyO0BOMUR77qbfKwWiNUASLZwCfHbKi",
 #                    "PKpwia5Sp10LkSFVtsQbH5dKgQCfwgNsVyFPvBXMGWDjqbA62aZr8DKTHlJGaFsR")
 # client = UMFutures(base_url="https://testnet.binancefuture.com")
@@ -53,13 +63,14 @@ def expections_handler(func: callable) -> callable:
 # res = client.new_order('BTCUSDT', 'SELL', 'LIMIT', **info)
 # print(res)
 # print('-----------------------------------')
-res = client.exchange_info()
-file_path = 'data.json'
-with open(file_path, 'w') as f:
-    json.dump(res, f)
+# res = client.exchange_info()
+# file_path = 'data.json'
+# with open(file_path, 'w') as f:
+#     json.dump(res, f)
 
 
 # res = client.query_order(symbol='ETHUSDT', origClientOrderId=2)
+res = client.get_all_orders(symbol='DOGEUSDT', startTime=1726898400000)
 # # res = client.exchange_info()
 # print(res)
 # print('-----------------------------------')
@@ -113,3 +124,4 @@ with open(file_path, 'w') as f:
 
 # res = client.get_position_risk(symbol='BTCUSDT')
 # print(res)
+a = 1

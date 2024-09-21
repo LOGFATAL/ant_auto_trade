@@ -271,6 +271,7 @@ class AntAutoTrade:
                 opt = 'New'
                 res = self.client.NewOrder(order)
             elif order.status == df.order_status.NEW or \
+                 order.status == df.order_status.EXPIRED or \
                  order.status == df.order_status.PARTIALLY_FILLED:
                 opt = 'Query'
                 res = self.client.QueryOrder(order)
@@ -298,6 +299,17 @@ class AntAutoTrade:
             
             if order.status == df.order_status.FILLED:
                 self.pushplat.PushPositionMessage(self.trader, order)
+            
+            # 临时提醒 确认完毕后可删除
+            if order.status == df.order_status.EXPIRED:
+                status = '过期'
+                msg: dict = {
+                    "类型"  : "订单状态为过期 平仓数量修正中",
+                    "说明"  : "如果此提醒出现后紧接着出现平仓提醒 则证实成功",
+                    "备注"  : "为验证想法加的临时提醒 验证后可删除",
+                    "时间"  : utils.GetTimeStrZh()
+                }
+                self.pushplat.PushDaemonMessage(status, msg)
 
             # 如果补仓持续确认到没有完全成交 则跳出循环 加速止盈单修改
             if order.type == df.order_type.LIMIT and \
