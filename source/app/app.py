@@ -1,6 +1,7 @@
 import os
 import time
 import pandas as pd
+from datetime import datetime, timedelta
 
 from common import logger
 from config import MixSigConfig
@@ -31,6 +32,9 @@ class AntAutoTrade:
         # launch
         self.launch_delay: int = 0
         self.launch_time: int = int(time.time())
+        # suspend
+        self.sus_stime: datetime = None
+        self.sus_etime: datetime = None
                 
         self.user: User = None
         self.client: Client = None
@@ -189,18 +193,17 @@ class AntAutoTrade:
         if not self.tarde_suspend:
             return
         
-        from datetime import datetime, timedelta
         now = datetime.now()
         
         # Monday is 0, Sunday is 6
         current_day = now.weekday()
-        
-        now_1200 = datetime.combine(now, datetime.min.time())
-        sun_830 = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
-        mon_830 = sun_830 + timedelta(days=1)
+        if self.sus_stime is None or self.sus_etime is None:
+            now_1200 = datetime.combine(now, datetime.min.time())
+            self.sus_stime = now_1200 + timedelta(days=(6 - current_day), hours=8, minutes=30)
+            self.sus_etime = self.sus_stime + timedelta(days=1)
 
         # 在时间内
-        if sun_830 <= now <= mon_830:
+        if self.sus_stime <= now <= self.sus_etime:
             if self.status == df.app_status.suspend:
                 return
             
@@ -220,6 +223,8 @@ class AntAutoTrade:
             if self.status != df.app_status.suspend:
                 return
             
+            self.sus_stime = None
+            self.sus_etime = None
             self.status = df.app_status.sigcalc
             self.loop_delay = float(os.getenv('LOOP_DELAY', 0.5))
             for kline in self.klines.values():
