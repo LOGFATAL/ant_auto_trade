@@ -261,6 +261,14 @@ class AntAutoTrade:
         if self.status == df.app_status.suspend:
             return
         
+        temp_cfg = MixSigConfig().GetItemInfo(lv)
+        while temp_cfg is None and lv > 0:
+            logger.error(f'Get config error: {lv}')
+            lv -= 1
+            temp_cfg = MixSigConfig().GetItemInfo(lv)
+        if temp_cfg is None:
+            return
+        
         self.status = df.app_status.trading
         self.trader.Activate(lv, sig, self.user.balance, self.leverage, self.cur_price)
         
