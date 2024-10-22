@@ -74,11 +74,18 @@ class order_type(Enum):
     
 
 @unique
-class order_status(Enum):
-    # custom
-    INIT                = 'INIT'                # 初始化
-    CANCEL              = 'CANCEL'              # 撤销
+class order_class(Enum):
+    OPEN                = auto()                # 开仓
+    POS                 = auto()                # 持仓
+    PROFIT              = auto()                # 止盈
+    STOP                = auto()                # 止损
+    PROTECT             = auto()                # 保底
+    INS                 = auto()                # 推保
+    REVESE              = auto()                # 反转
     
+
+@unique
+class order_status(Enum):
     # system
     NEW                 = 'NEW'                 # 新建订单
     FILLED              = 'FILLED'              # 全部成交
@@ -87,6 +94,10 @@ class order_status(Enum):
     REJECTED            = 'REJECTED'            # 订单被拒绝
     PARTIALLY_FILLED    = 'PARTIALLY_FILLED'    # 部分成交
     EXPIRED_IN_MATCH    = 'EXPIRED_IN_MATCH'    # 订单被STP过期
+    
+    # custom
+    INIT                = 'INIT'                # 初始化
+    CANCEL              = 'CANCEL'              # 撤销
 
 
 @unique

@@ -40,11 +40,14 @@ class Order:
         self.info: dict = {}                                # 请求兼计算信息
         self.side: df.order_side = None                     # 买卖方向
         self.type: df.order_type = None                     # 订单类型
+        self.cls: df.order_class = None                     # 订单类别
         self.status: df.order_status = df.order_status.INIT # 订单状态
         self.callback_msg: dict = {}
         
+        
     def GetSimple(self) -> str:
         return f'Order {self.idx}=> [side: {self.side.name}, type: {self.type.name}, status: {self.status.name}]'
+        
         
     def GetDetail(self) -> str:
         return f'{self.GetSimple()}\n MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'

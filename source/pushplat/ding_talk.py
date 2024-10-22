@@ -122,13 +122,13 @@ class PlatDingTalk():
         elif order.type == order_type.LIMIT:
             # 补仓提醒
             emj = EMJ.AP.value
-            stop_flag = order.idx == list(trader.orders.values())[-1].idx
+            stop_flag = order.idx == list(trader.old_orders.values())[-1].idx
             femj = EMJ.FP.value if stop_flag else ''
             next_str = '止损' if stop_flag else '后补'
             next_price = trader.stop_order.GetPrice() if stop_flag else trader.GetNextOrderPrice(order.cid)
             content = {
                 '标题': f'### {emj}**补仓提醒**{emj}\n\n',
-                '补仓': f'> **补仓:** {order.idx} / {len(trader.orders) - 1}次{femj}\n\n',
+                '补仓': f'> **补仓:** {order.idx} / {len(trader.old_orders) - 1}次{femj}\n\n',
                 '项目': project,
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
@@ -138,7 +138,7 @@ class PlatDingTalk():
                 '后补': f'> **{next_str}:** {next_price:.5f} USDT\n\n',
                 '时间': time
             }
-            title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.orders) - 1}仓{femj}'
+            title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.old_orders) - 1}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
 
