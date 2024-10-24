@@ -325,10 +325,12 @@ class AntAutoTrade:
                 self.pushplat.PushDaemonMessage(status, msg)
 
             # 如果补仓持续确认到没有完全成交 则跳出循环 加速止盈单修改
-            if order.type == df.order_type.LIMIT and \
+            if order.cls == df.order_class.POS and \
                opt != 'New' and order.status != df.order_status.FILLED:
                 break
-            
+        
+        self.trader.InsuranceCheck()
+        
         
     def Statement(self) -> None:
         res = self.client.CancelAllOrders(self.symbol)

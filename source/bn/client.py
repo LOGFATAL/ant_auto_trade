@@ -170,7 +170,7 @@ class Client:
             "goodTillDate": 1693207680000       // 订单TIF为GTD时的自动取消时间
         }
         """
-        res = self.client.new_order(order.symbol, order.side.name, order.GetType().name, **order.info)
+        res = self.client.new_order(order.symbol, order.side.name, order.type.name, **order.info)
         return res
     
     

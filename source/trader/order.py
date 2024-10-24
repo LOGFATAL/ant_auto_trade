@@ -74,15 +74,6 @@ class Order:
         self.id = msg['orderId']
         self.status = df.order_status(msg['status'])
         self.callback_msg = msg
-        
-        
-    def GetType(self) -> df.order_type:
-        if self.type == df.order_type.RE_MARKET:
-            return df.order_type.MARKET
-        elif self.type == df.order_type.PROT_STOP:
-            return df.order_type.STOP
-        
-        return self.type
 
 
     # befor trade

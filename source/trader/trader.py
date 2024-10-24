@@ -26,11 +26,12 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
-        self.old_orders: dict[str, Order] = {}
-        self.func_orders: dict[df.order_class, Order] = {}
-        self.orders: dict[str, Order]
+        self.ins_price: float = 0.0
         
-        
+        self.pos_orders: dict[str, Order] = {}
+        self.fun_orders: dict[str, Order] = {}
+        self.order_class_mark: dict[df.order_class, str] = {}
+
         
     def Deactivate(self) -> None:
         self.lv: int = 0
@@ -42,8 +43,11 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
-        self.old_orders: dict[str, Order] = {}
-        self.func_orders: dict[df.order_class, Order] = {}
+        self.ins_price: float = 0.0
+        
+        self.pos_orders: dict[str, Order] = {}
+        self.fun_orders: dict[str, Order] = {}
+        self.order_class_id_dict: dict[df.order_class, str] = {}
         
     
     def Activate(self, lv: int, sig: int, balance: float, leverage: int, price: int) -> None:
@@ -62,10 +66,10 @@ class Trader:
             logger.error(f'lv: {lv}, sid: {self.cfg.sid}, profit: {self.cfg.profit}, offset size not equal to amount size')
             return
         
-        self.CreateOrder(price, df.order_type.MARKET)
+        self.CreateOrder(price, df.order_class.OPEN)
         
     
-    def CreateOrder(self, price: float, order_type: df.order_type) -> None:
+    def CreateOrder(self, price: float, order_class: df.order_class) -> None:
         """
         Type							强制要求的参数
         LIMIT							timeInForce, quantity, price
@@ -78,14 +82,14 @@ class Trader:
         # key: quntity      -   desc: 委托数量 = 金额(本金 * 开仓比例) / 委托价格
         # key: timeInForce  -   desc: 有效方法
         price = float(price)
-        idx = len(self.old_orders)
+        idx = len(self.pos_orders)
         
         order = Order(idx, self.symbol)
         order.side = df.order_side(self.sig)
-        order.type = df.order_type(order_type)
-        order.cid = self.GenClientId(order_type)
+        order.cls = df.order_class(order_class)
+        order.cid = self.GenClientId(order_class)
         order.info['newClientOrderId'] = order.cid
-        if order.type == df.order_type.MARKET:
+        if order.type == df.order_class.OPEN:
             # 开仓
             offset_rate = self.offset_list[idx]
             amount_rate = self.amount_list[idx]
@@ -95,10 +99,10 @@ class Trader:
             org_qty = (self.balance * amount_rate) / eff_price
             eff_qty = self.filter.CalcQuantity(org_qty, True)
             
-            order.cls = df.order_class.OPEN
+            order.type = df.order_type.MARKET
             order.info['quantity'] = eff_qty
-            self.func_orders[order.cls] = order
-        elif order.type == df.order_type.LIMIT:
+            self.fun_orders[order.cls] = order
+        elif order.cls == df.order_class.POS:
             # 补仓
             offset_rate = self.offset_list[idx]
             amount_rate = self.amount_list[idx]
@@ -109,57 +113,61 @@ class Trader:
             org_qty = (self.balance * amount_rate) / eff_price
             eff_qty = self.filter.CalcQuantity(org_qty)
             
+            order.type = df.order_type.LIMIT
             order.info['price'] = eff_price
             order.info['quantity'] = eff_qty
             order.info['timeInForce'] = 'GTC'
-            self.old_orders[order.cid] = order
-        elif order.type == df.order_type.TAKE_PROFIT:
-            # 止盈
+            self.pos_orders[order.cid] = order
+        elif order.cls == df.order_class.PROFIT or order.cls == df.order_class.INS:
+            # 止盈/推保
+            if order.cls == df.order_class.PROFIT and MixSigConfig().ins_flag:
+                # 开启推保的时候不止盈
+                return
+            
             org_price = price * (1 + self.cfg.profit * self.sig)
             eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.PP)
-            # logger.info(f'create profit order, avg_price: {price}, org_price: {org_price}, eff_price: {eff_price}')
+            if order.cls == df.order_class.INS:
+                eff_price = price
+                self.ins_price = price
             
             order.idx = 0
             order.side = df.order_side(-self.sig)
+            order.type = df.order_type.TAKE_PROFIT
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalOriginalQty()
-            if self.profit_order is not None:
+            if order.cls in self.order_class_mark:
                 # 如果已有止盈单 则此次为取消重新挂单
                 order.status = df.order_status.CANCEL
-            
-            self.profit_order = order
-        elif order.type == df.order_type.STOP or order.type == df.order_type.PROT_STOP:
+        elif order.cls == df.order_class.STOP or order.cls == df.order_class.PROTECT:
             # 止损
-            stop_prop = self.cfg.stop
-            if order.type == df.order_type.PROT_STOP:
-                stop_prop = self.cfg.prot_stop
+            stop_prop = self.cfg.stop if order.cls == df.order_class.STOP else self.cfg.prot_stop
 
             org_price = price * (1 - stop_prop * self.sig)
             eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.SP)
             
             order.idx = 0
             order.side = df.order_side(-self.sig)
+            order.type = df.order_type.STOP
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalOriginalQty()
-            
-            if order.type == df.order_type.STOP:
-                self.stop_order = order
-            elif order.type == df.order_type.PROT_STOP:
-                self.protect_order = order
-        elif order.type == df.order_type.RE_MARKET:
+        elif order.cls == df.order_class.REVESE:
             # 反向市价单 容错平仓
             # 只有出了-2021错误才会进入
             order.idx = 0
+            order.type = df.order_type.MARKET
             order.side = df.order_side(-self.sig)
             order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalOriginalQty()
             order.status = df.order_status.INIT
-            self.revese_order = order
 
+        if order.cls == df.order_class.POS:
+            self.pos_orders[order.cid] = order
+        else:
+            self.fun_orders[order.cls] = order
         logger.info(f'CreateOrder: \t{order.GetSimple()}')
     
     
@@ -181,26 +189,15 @@ class Trader:
         "origType": "TRAILING_STOP_MARKET", // 触发前订单类型
         "updateTime": 1566818724722,        // 更新时间
         """
-        def GetTargetOrder(client_id: str) -> Order:
-            nonlocal self
-            if client_id in self.old_orders:
-                return self.old_orders[client_id]
-            elif self.stop_order and self.stop_order.cid == client_id:
-                return self.stop_order
-            elif self.profit_order and self.profit_order.cid == client_id:
-                return self.profit_order
-            elif self.revese_order and self.revese_order.cid == client_id:
-                return self.revese_order
-            elif self.protect_order and self.protect_order.cid == client_id:
-                return self.protect_order
-            else:
-                logger.error(f'{client_id} not found')
-                return None
+        order: Order = None
+        cid = msg['clientOrderId']
+        if cid in self.pos_orders:
+            return self.pos_orders[cid]
+        elif cid in self.fun_orders:
+            return self.fun_orders[cid]
         
-        client_id = msg['clientOrderId']
-        order = GetTargetOrder(client_id)
         if order is None:
-            logger.error(f'{client_id} not found')
+            logger.error(f'{cid} not found')
             return df.app_status.error
         
         if df.order_status(msg['status']) != order.status:
@@ -213,38 +210,57 @@ class Trader:
             return df.app_status.trading
 
         state = df.app_status.trading
-        if order.type == df.order_type.MARKET:
+        if order.cls == df.order_class.OPEN:
             # 开仓确认
+            self.ins_price = msg['avgPrice']
+            
             # 创建止盈单
-            self.CreateOrder(msg['avgPrice'], df.order_type.TAKE_PROFIT)
+            self.CreateOrder(msg['avgPrice'], df.order_class.PROFIT)
             # 创建补仓单
             for _ in range(1, self.cfg.sid + 1):
-                self.CreateOrder(msg['avgPrice'], df.order_type.LIMIT)
+                self.CreateOrder(msg['avgPrice'], df.order_class.POS)
             # 创建保底止损单
-            last_order = list(self.old_orders.values())[-1]
-            self.CreateOrder(last_order.GetPrice(), df.order_type.PROT_STOP)
-        elif order.type == df.order_type.LIMIT:
+            last_order = list(self.pos_orders.values())[-1]
+            self.CreateOrder(last_order.GetPrice(), df.order_class.PROTECT)
+        elif order.cls == df.order_class.POS:
             # 补仓确认
+            self.ins_price = self.GetAvgPrice()
+            
             # 撤销止盈单 重新挂单
-            self.CreateOrder(self.GetAvgPrice(), df.order_type.TAKE_PROFIT)
+            self.CreateOrder(self.GetAvgPrice(), df.order_class.PROFIT)
             # 如果是最后一仓 创建止损单
-            if client_id == list(self.old_orders.keys())[-1]:
-                self.CreateOrder(self.GetAvgPrice(), df.order_type.STOP)
-        elif order.type == df.order_type.STOP or \
-             order.type == df.order_type.RE_MARKET or \
-             order.type == df.order_type.TAKE_PROFIT:
-            # 止损/止盈/反向确认
+            if cid == list(self.pos_orders.keys())[-1]:
+                self.CreateOrder(self.GetAvgPrice(), df.order_class.STOP)
+        elif order.type == df.order_class.INS or \
+             order.type == df.order_class.STOP or \
+             order.type == df.order_class.PROFIT or \
+             order.type == df.order_class.REVESE or \
+             order.type == df.order_class.PROTECT:
+            # 止损/止盈/反向/推保/保损确认
             state = df.app_status.statement
             
         return state
+    
+    
+    def InsuranceCheck(self, price: float) -> None:
+        if not MixSigConfig().ins_flag: return
+        
+        cfg = MixSigConfig()
+        ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
+        target_price = self.ins_price * (1 + cfg.ins_rate + ex_rate)
+        if price < target_price: return
+        
+        price = price * (1 - cfg.ins_offset)
+        price = self.filter.CalcPrice(price, self.sig, df.correct_type.PP)
+        self.CreateOrder(self.ins_price, df.order_class.INS)
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
         logger.info(f'ReverseOpenOrder: {order.GetSimple()}')
-        if order.type != df.order_type.STOP and order.type != df.order_type.TAKE_PROFIT:
+        if order.cls != df.order_class.STOP and order.cls != df.order_class.PROFIT:
             return
         
-        self.CreateOrder(0, df.order_type.RE_MARKET)
+        self.CreateOrder(0, df.order_class.REVESE)
     
     
     def GetActionOrders(self) -> list[Order]:
@@ -252,37 +268,41 @@ class Trader:
         
         def AppendActivate(order: Order) -> bool:
             nonlocal order_list
-            if order is None: return False
-            if order.status == df.order_status.FILLED: return False
-            if order.type == df.order_type.PROT_STOP and order.status == df.order_status.NEW:
-                return False
+            if order is None: return
+            if order.status == df.order_status.FILLED: return
+            if order.cls == df.order_class.PROTECT and order.status == df.order_status.NEW:
+                return
             
             order_list.append(order)
-            return True
-            
-        AppendActivate(self.revese_order)
-        AppendActivate(self.profit_order)
-        AppendActivate(self.stop_order)
-        AppendActivate(self.protect_order)
-        for order in self.old_orders.values():
-            res = AppendActivate(order)
-            # if not res: continue
-            # if order.status == df.order_status.INIT: continue
-            
-            # break
+            return
+
+        if df.order_class.INS not in self.order_class_mark:
+            for order in self.fun_orders.values():
+                AppendActivate(order)
+            for order in self.pos_orders.values():
+                AppendActivate(order)
+        else:
+            AppendActivate(self.GetFuncOrder(df.order_class.INS))
         
         return order_list
+    
+    
+    def GetFuncOrder(self, order_cls: df.order_class) -> Order:
+        if order_cls not in self.fun_orders:
+            return None
+        
+        return self.fun_orders[order_cls]
         
         
     def GetFirstOrder(self) -> Order:
-        if len(self.old_orders) == 0:
+        if len(self.pos_orders) == 0:
             return None
         
-        return list(self.old_orders.values())[0]
+        return list(self.pos_orders.values())[0]
     
     
     def GetNextOrderPrice(self, order_cid: str) -> float:
-        order_iter = iter(self.old_orders.items())
+        order_iter = iter(self.pos_orders.items())
         for cid, _ in order_iter:
             if cid != order_cid:
                 continue
@@ -293,32 +313,37 @@ class Trader:
 
     
     def GetStopInfo(self) -> tuple[Order, str]:
-        if self.revese_order and self.revese_order.status == df.order_status.FILLED:
-            close_type = '市价平仓'
-            close_order = self.revese_order
-        elif self.protect_order and self.protect_order.status == df.order_status.FILLED:
-            close_type = '保底止损'
-            close_order = self.protect_order
-        elif self.profit_order and self.profit_order.status == df.order_status.FILLED:
-            close_type = '限价止盈'
-            close_order = self.profit_order
-        elif self.stop_order and self.stop_order.status == df.order_status.FILLED:
-            close_type = '限价止损'
-            close_order = self.stop_order
+        for order in self.fun_orders.values():
+            if order.status != df.order_status.FILLED:
+                continue
             
+            close_order = order
+            if order.cls == df.order_class.INS:
+                close_type = '推保止盈'
+            elif order.cls == df.order_class.STOP:
+                close_type = '限价止损'
+            elif order.cls == df.order_class.REVESE:
+                close_type = '市价平仓'
+            elif order.cls == df.order_class.PROFIT:
+                close_type = '限价止盈'
+            elif order.cls == df.order_class.PROTECT:
+                close_type = '保底止损'
+            break
+        else:
+            return None, ''
+        
         return close_order, close_type
 
     
     def GetAvgPrice(self) -> float:
         cum_quote = 0.0
         executed_qty = 0.0
-        for order in self.old_orders.values():
+        for order in self.pos_orders.values():
             if order.status != df.order_status.FILLED:
                 break
             
             cum_quote += order.GetCumQuote()
             executed_qty += order.GetExecutedQty()
-            # logger.info(f'GetAvgPrice: befor_trade: {order.GetPrice()}, after_trade: {order.GetAvgPrice()}, Simple: {order.GetSimple()}')
         return cum_quote / executed_qty
     
     
@@ -328,7 +353,7 @@ class Trader:
     
     def GetFilledOrderCounts(self) -> int:
         counts = 0
-        for order in self.old_orders.values():
+        for order in self.pos_orders.values():
             if order.status != df.order_status.FILLED:
                 break
             
@@ -338,14 +363,14 @@ class Trader:
     
     def GetTotalOriginalQty(self) -> float:
         tqty = 0.0
-        for order in self.old_orders.values():
+        for order in self.pos_orders.values():
             tqty += order.GetQuantity()
         return self.filter.CalcQuantity(tqty)
     
         
     def GetTotalExecutedQty(self) -> float:
         tqty = 0.0
-        for order in self.old_orders.values():
+        for order in self.pos_orders.values():
             if order.status != df.order_status.FILLED:
                 break
             
@@ -353,10 +378,10 @@ class Trader:
         return self.filter.CalcQuantity(tqty)
 
 
-    def GenClientId(self, otype: df.order_type) -> str:
+    def GenClientId(self, ecls: df.order_class) -> str:
         sb = self.symbol.replace('USDT', '')
         side = 'B' if self.sig == 1 else 'S'
         time_str = utils.GetTimeStrPure(self.time)
-        idx = len(self.old_orders) if otype == df.order_type.LIMIT else 0
-        return f'{sb}-{side}{idx}-{time_str}-{otype.name}'
+        idx = len(self.pos_orders) if ecls == df.order_class.POS else 0
+        return f'{sb}-{side}{idx}-{time_str}-{ecls.name}'
     

@@ -65,12 +65,16 @@ class order_side(Enum):
 
 @unique
 class order_type(Enum):
+    # system
     LIMIT               = 'LIMIT'               # 限价单
-    RE_MARKET           = 'REE_MARKET'          # 反向市价单
     MARKET              = 'MARKET'              # 市价单
     STOP                = 'STOP'                # 止损限价单
-    PROT_STOP           = 'PROT_STOP'           # 保底止损限价单
     TAKE_PROFIT         = 'TAKE_PROFIT'         # 止盈限价单
+    
+    # custom
+    RE_MARKET           = 'REE_MARKET'          # 反向市价单
+    INS_PROFIT          = 'INS_PROFIT'          # 推保止盈
+    PROT_STOP           = 'PROT_STOP'           # 保底止损限价单
     
 
 @unique
@@ -98,6 +102,7 @@ class order_status(Enum):
     # custom
     INIT                = 'INIT'                # 初始化
     CANCEL              = 'CANCEL'              # 撤销
+
 
 
 @unique
