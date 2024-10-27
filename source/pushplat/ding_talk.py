@@ -1,3 +1,4 @@
+import os
 import enum
 from binance.error import ClientError, ServerError
 from dingtalkchatbot.chatbot import DingtalkChatbot
@@ -5,6 +6,7 @@ from dingtalkchatbot.chatbot import DingtalkChatbot
 from trader import Order
 from trader import Trader
 from common import utils
+from common import logger
 from common.defines import order_class, order_status
 from config.cfg_mix_sig import MixSigConfig
 
@@ -39,10 +41,18 @@ g_lv_tmp = {
 class PlatDingTalk():
 
     def __init__(self, secret: str, webhook: str):
+        self.test = int(os.getenv("TEST_MODE"))
         self.bot = DingtalkChatbot(webhook, secret=secret, pc_slide=True)
         
     def Push(self, title: str, content: str) -> None:
-        self.bot.send_markdown(title, content)
+        if self.test:
+            logger.info(f'{title} {content}')
+            return
+        
+        try:
+            self.bot.send_markdown(title, content)
+        except Exception as e:
+            logger.error(f'send msg error e:{e}, {title} {content}')
     
     def GetProjectStr(self, sig: int, symbol: str, leverage: int) -> str:
         side    = '做多' if sig == 1 else '做空'
