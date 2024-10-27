@@ -17,8 +17,8 @@
       <Ind id="2" name="boll" arg="3"/>
       <Ind id="3" name="rsi" arg="5" up="60" dn="40"/>
       <Ind id="4" name="kdj" arg="3" up="60" dn="40"/>
-    </MixSig>
-    <MixSig id="2" lv="2" sid="18" offset="0.001" profit="0.0025" stop="0.0025" prot_stop="0.003">
+    </MixSig> -->
+    <!-- <MixSig id="2" lv="2" sid="18" offset="0.001" profit="0.0025" stop="0.0025" prot_stop="0.003">
       <Ind id="1" name="td"/>
       <Ind id="2" name="boll" arg="3"/>
       <Ind id="3" name="rsi" arg="5" up="60" dn="40"/>
