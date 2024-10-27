@@ -247,7 +247,7 @@ class Trader:
         
         cfg = MixSigConfig()
         ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
-        target_price = self.ins_price * (1 + cfg.ins_rate + ex_rate)
+        target_price = self.ins_price * (1 + cfg.ins_offset + ex_rate)
         if price < target_price: return
         
         price = price * (1 - cfg.ins_offset)
