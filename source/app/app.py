@@ -313,23 +313,13 @@ class AntAutoTrade:
             if order.status == df.order_status.FILLED:
                 self.pushplat.PushPositionMessage(self.trader, order)
             
-            # 临时提醒 确认完毕后可删除
-            if order.status == df.order_status.EXPIRED:
-                status = '过期'
-                msg: dict = {
-                    "类型"  : "订单状态为过期 平仓数量修正中",
-                    "说明"  : "如果此提醒出现后紧接着出现平仓提醒 则证实成功",
-                    "备注"  : "为验证想法加的临时提醒 验证后可删除",
-                    "时间"  : utils.GetTimeStrZh()
-                }
-                self.pushplat.PushDaemonMessage(status, msg)
-
             # 如果补仓持续确认到没有完全成交 则跳出循环 加速止盈单修改
             if order.cls == df.order_class.POS and \
                opt != 'New' and order.status != df.order_status.FILLED:
                 break
         
-        self.trader.InsuranceCheck()
+        if self.status != df.app_status.statement:
+            self.trader.InsuranceCheck(self.cur_price)
         
         
     def Statement(self) -> None:

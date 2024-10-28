@@ -46,8 +46,9 @@ class Order:
         
         
     def GetSimple(self) -> str:
-        return f'Order {self.idx}=> [side: {self.side.name}, type: {self.type.name}, status: {self.status.name}]'
-        
+        # return f'Order {self.idx}=> [side: {self.side.name}, class: {self.cls.name}, type: {self.type.name}, status: {self.status.name}]'
+        return f'Order {self.idx}=> [side: {self.side.name}, class: {self.cls.name}, type: {self.type.name}, status: {self.status.name}, cid: {self.cid}]'
+
         
     def GetDetail(self) -> str:
         return f'{self.GetSimple()}\n MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'

@@ -71,11 +71,6 @@ class order_type(Enum):
     STOP                = 'STOP'                # 止损限价单
     TAKE_PROFIT         = 'TAKE_PROFIT'         # 止盈限价单
     
-    # custom
-    RE_MARKET           = 'REE_MARKET'          # 反向市价单
-    INS_PROFIT          = 'INS_PROFIT'          # 推保止盈
-    PROT_STOP           = 'PROT_STOP'           # 保底止损限价单
-    
 
 @unique
 class order_class(Enum):

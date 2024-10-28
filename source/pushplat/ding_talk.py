@@ -116,7 +116,13 @@ class PlatDingTalk():
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         stop_order = trader.GetFuncOrder(order_class.STOP)
         profit_order = trader.GetFuncOrder(order_class.PROFIT)
-        if order.type == order_class.OPEN:
+        
+        if profit_order:
+            profit_str = f'> **止盈:** {profit_order.GetPrice()} USDT\n\n'
+        else:
+            profit_str = f'> **止盈:** 推保止盈\n\n'
+            
+        if order.cls == order_class.OPEN:
             # 开仓提醒
             emj = EMJ.OP.value
             content = {
@@ -126,12 +132,12 @@ class PlatDingTalk():
                 '数量': qty,
                 '本金': f'> **本金:** {trader.balance:.4f} USDT\n\n',
                 '买入': detail,
-                '止盈': f'> **止盈:** {profit_order.GetPrice()} USDT\n\n',
+                '止盈': profit_str,
                 '后补': f'> **后补:** {trader.GetNextOrderPrice(order.cid)} USDT\n\n',
                 '时间': time
             }
             title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
-        elif order.type == order_class.POS:
+        elif order.cls == order_class.POS:
             # 补仓提醒
             emj = EMJ.AP.value
             stop_flag = order.idx == list(trader.pos_orders.values())[-1].idx
@@ -146,7 +152,7 @@ class PlatDingTalk():
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '买入': detail,
                 '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
-                '止盈': f'> **止盈:** {profit_order.GetPrice()} USDT\n\n',
+                '止盈': profit_str,
                 '后补': f'> **{next_str}:** {next_price:.5f} USDT\n\n',
                 '时间': time
             }
@@ -163,11 +169,15 @@ class PlatDingTalk():
         order_counts = f'补仓({trader.GetFilledOrderCounts() - 1}次)'
         
         emj = EMJ.PP.value
+        open_order = trader.GetFuncOrder(order_class.OPEN)
         close_order, close_type = trader.GetStopInfo()
+        
+        offset = abs(close_order.GetAvgPrice() - open_order.GetAvgPrice()) / abs(open_order.GetAvgPrice())
         content = {
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
                 '类型': f'> **类型:** {close_type}\n\n',
+                '偏移': f'> **偏移:** {offset:.2%}\n\n',
                 '详情': f'> **卖出:** {close_order.GetAvgPrice()} USDT\n\n',
                 '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.6f} USDT(已扣除手续费)\n\n',
