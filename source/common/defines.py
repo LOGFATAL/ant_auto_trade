@@ -97,7 +97,7 @@ class order_status(Enum):
     # custom
     INIT                = 'INIT'                # 初始化
     CANCEL              = 'CANCEL'              # 撤销
-
+    REMOVE              = 'REMOVE'              # 移除
 
 
 @unique

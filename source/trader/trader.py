@@ -247,19 +247,23 @@ class Trader:
         return state
     
     
-    def InsuranceCheck(self, price: float) -> None:
-        if not MixSigConfig().ins_flag: return
+    def InsuranceCheck(self, price: float) -> bool:
+        if not MixSigConfig().ins_flag: return False
         
         cfg = MixSigConfig()
         ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
         target_price = float(self.ins_price) * (1 + (cfg.ins_offset + ex_rate) * self.sig)
-        if price < target_price: return
+        if self.sig == 1:
+            if price < target_price: return False
+        elif self.sig == -1:
+            if price > target_price: return False
         
         price = price * (1 - cfg.ins_offset * self.sig)
         price = self.filter.CalcPrice(price, self.sig, df.correct_type.PP)
-        if self.ins_price == price: return
+        if self.ins_price == price: return False
 
         self.CreateOrder(price, df.order_class.INS)
+        return True
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
@@ -358,7 +362,12 @@ class Trader:
             
             cum_quote += order.GetCumQuote()
             executed_qty += order.GetExecutedQty()
-        return cum_quote / executed_qty
+        
+        if cum_quote == 0.0 and executed_qty == 0.0:
+            open_order = self.GetFuncOrder(df.order_class.OPEN)
+            return open_order.GetAvgPrice()
+        else:
+            return cum_quote / executed_qty
     
     
     def GetOrderTime(self) -> int:
@@ -383,7 +392,10 @@ class Trader:
     
         
     def GetTotalExecutedQty(self) -> float:
-        tqty = 0.0
+        open_order = self.GetFuncOrder(df.order_class.OPEN)
+        if open_order is None: return 0.0
+        
+        tqty = open_order.GetExecutedQty()
         for order in self.pos_orders.values():
             if order.status != df.order_status.FILLED:
                 break

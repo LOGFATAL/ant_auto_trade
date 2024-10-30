@@ -20,6 +20,7 @@ class EMJ(enum.Enum):
     AP    = '💧'         # 补仓
     FP    = '⚠️'         # 最后补仓
     PP    = '🌀'         # 平仓
+    IP    = '🌊'         # 推保
     WARN  = '🚫'         # 错误
     START = '💬'         # 启动
     RPT   = '⭐'         # 日报
@@ -159,6 +160,25 @@ class PlatDingTalk():
             title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.pos_orders) - 1}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
+
+
+    def PushInsuranceMessage(self, trader: Trader) -> None:
+        emj = EMJ.IP.value
+        sb = trader.symbol.replace('USDT', '')
+        side = '做多' if trader.sig == 1 else '做空'
+        ins_order = trader.GetFuncOrder(order_class.INS)
+        offset = abs(ins_order.GetAvgPrice() - trader.GetAvgPrice()) / abs(trader.GetAvgPrice())
+        project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
+        content = {
+                '标题': f'### {emj}**推保提醒**{emj}\n\n',
+                '项目': project,
+                '现价': f'> **现价:** {trader.GetAvgPrice():.5f} USDT\n\n',
+                '止盈': f'> **止盈:** {trader.ins_price:.4f} USDT\n\n',
+                '偏移': f'> **偏移:** {offset:.2%}\n\n',
+                '数量': f'> **数量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
+                '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
+        }
+        title = f'{emj}推保提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
 
 
     def PushSettlementMessage(self, trader: Trader, profit: float) -> None:
