@@ -118,6 +118,13 @@ class Trader:
             order.info['quantity'] = eff_qty
             order.info['timeInForce'] = 'GTC'
             self.pos_orders[order.cid] = order
+        # elif order.cls == df.order_class.INS:
+        #     # 推保
+        #     order.type = df.order_type.MARKET
+        #     order.info['reduceOnly'] = 'true'
+        #     order.info['quantity'] = self.GetTotalOriginalQty()
+        #     order.info['timeInForce'] = 'GTC'
+        #     self.fun_orders[order.cid] = order
         elif order.cls == df.order_class.PROFIT or order.cls == df.order_class.INS:
             # 止盈/推保
             if order.cls == df.order_class.PROFIT and MixSigConfig().ins_flag:
@@ -247,22 +254,25 @@ class Trader:
         return state
     
     
-    def InsuranceCheck(self, price: float) -> bool:
+    def InsuranceCheck(self, cur_price: float) -> bool:
         if not MixSigConfig().ins_flag: return False
         
         cfg = MixSigConfig()
         ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
-        target_price = float(self.ins_price) * (1 + (cfg.ins_offset + ex_rate) * self.sig)
+        tar_price = float(self.ins_price) * (1 + (cfg.ins_offset + ex_rate) * self.sig)
         if self.sig == 1:
-            if price < target_price: return False
+            if cur_price < tar_price: return False
         elif self.sig == -1:
-            if price > target_price: return False
+            if cur_price > tar_price: return False
         
-        price = price * (1 - cfg.ins_offset * self.sig)
-        price = self.filter.CalcPrice(price, self.sig, df.correct_type.PP)
-        if self.ins_price == price: return False
+        new_price = cur_price * (1 - cfg.ins_offset * self.sig)
+        new_price = self.filter.CalcPrice(new_price, self.sig, df.correct_type.PP)
+        logger.error(f'现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price} 新保价：{new_price} 比例: {cfg.ins_offset + ex_rate}')
 
-        self.CreateOrder(price, df.order_class.INS)
+        if self.ins_price == new_price: return False
+        if (new_price - self.ins_price) / self.ins_price < 0.001: return False
+
+        self.CreateOrder(new_price, df.order_class.INS)
         return True
 
 

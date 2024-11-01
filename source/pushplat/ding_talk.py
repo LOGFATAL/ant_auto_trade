@@ -133,8 +133,8 @@ class PlatDingTalk():
                 '数量': qty,
                 '本金': f'> **本金:** {trader.balance:.4f} USDT\n\n',
                 '买入': detail,
-                '止盈': profit_str,
                 '后补': f'> **后补:** {trader.GetNextOrderPrice(order.cid)} USDT\n\n',
+                '止盈': profit_str,
                 '时间': time
             }
             title = f'{emj}开仓提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
@@ -147,17 +147,17 @@ class PlatDingTalk():
             next_price = stop_order.GetPrice() if stop_flag else trader.GetNextOrderPrice(order.cid)
             content = {
                 '标题': f'### {emj}**补仓提醒**{emj}\n\n',
-                '补仓': f'> **补仓:** {order.idx} / {len(trader.pos_orders) - 1}次{femj}\n\n',
+                '补仓': f'> **补仓:** {order.idx + 1} / {len(trader.pos_orders)}次{femj}\n\n',
                 '项目': project,
                 '数量': qty,
                 '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '买入': detail,
                 '均价': f'> **均价:** {trader.GetAvgPrice():.5f} USDT\n\n',
-                '止盈': profit_str,
                 '后补': f'> **{next_str}:** {next_price:.5f} USDT\n\n',
+                '止盈': profit_str,
                 '时间': time
             }
-            title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx} / {len(trader.pos_orders) - 1}仓{femj}'
+            title = f'{emj}补仓提醒_{sb}_{side[-1]}_{order.idx + 1} / {len(trader.pos_orders)}仓{femj}'
             
         self.Push(title, ''.join(content.values()))
 
@@ -167,7 +167,7 @@ class PlatDingTalk():
         sb = trader.symbol.replace('USDT', '')
         side = '做多' if trader.sig == 1 else '做空'
         ins_order = trader.GetFuncOrder(order_class.INS)
-        offset = abs(ins_order.GetAvgPrice() - trader.GetAvgPrice()) / abs(trader.GetAvgPrice())
+        offset = abs(trader.ins_price - trader.GetAvgPrice()) / abs(trader.GetAvgPrice())
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         content = {
                 '标题': f'### {emj}**推保提醒**{emj}\n\n',
@@ -179,6 +179,7 @@ class PlatDingTalk():
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
         title = f'{emj}推保提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
+        self.Push(title, ''.join(content.values()))
 
 
     def PushSettlementMessage(self, trader: Trader, profit: float) -> None:
@@ -186,7 +187,7 @@ class PlatDingTalk():
         side = '多' if trader.sig == 1 else '空'
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         order_time = f'时长({trader.GetOrderTime()})'
-        order_counts = f'补仓({trader.GetFilledOrderCounts() - 1}次)'
+        order_counts = f'补仓({trader.GetFilledOrderCounts()}次)'
         
         emj = EMJ.PP.value
         open_order = trader.GetFuncOrder(order_class.OPEN)
@@ -197,9 +198,8 @@ class PlatDingTalk():
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
                 '类型': f'> **类型:** {close_type}\n\n',
-                '偏移': f'> **偏移:** {offset:.2%}\n\n',
-                '详情': f'> **卖出:** {close_order.GetAvgPrice()} USDT\n\n',
-                '数量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
+                '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
+                '卖出': f'> **卖出:** {close_order.GetAvgPrice()} USDT(实际偏移 {offset:.2%})\n\n',
                 '盈亏': f'> **盈亏:** {profit:.6f} USDT(已扣除手续费)\n\n',
                 '统计': f'> **统计:** {order_time} | {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'

@@ -320,7 +320,7 @@ class AntAutoTrade:
         
         if self.status != df.app_status.statement:
             res = self.trader.InsuranceCheck(self.cur_price)
-            if res: self.pushplat.PushPositionMessage(self.trader, order)
+            if res: self.pushplat.PushInsuranceMessage(self.trader)
         
         
     def Statement(self) -> None:
