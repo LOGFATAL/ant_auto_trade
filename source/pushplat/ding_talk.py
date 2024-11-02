@@ -117,11 +117,11 @@ class PlatDingTalk():
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         stop_order = trader.GetFuncOrder(order_class.STOP)
         profit_order = trader.GetFuncOrder(order_class.PROFIT)
-        
+            
         if profit_order:
             profit_str = f'> **止盈:** {profit_order.GetPrice()} USDT\n\n'
         else:
-            profit_str = f'> **止盈:** 推保止盈\n\n'
+            profit_str = f'> **止盈:** {trader.GetTargetInsPirce():.5f} USDT(起推点)\n\n'
             
         if order.cls == order_class.OPEN:
             # 开仓提醒
@@ -173,8 +173,9 @@ class PlatDingTalk():
                 '标题': f'### {emj}**推保提醒**{emj}\n\n',
                 '项目': project,
                 '现价': f'> **现价:** {trader.GetAvgPrice():.5f} USDT\n\n',
-                '止盈': f'> **止盈:** {trader.ins_price:.4f} USDT\n\n',
+                '止盈': f'> **止盈:** {trader.ins_price:.5f} USDT\n\n',
                 '偏移': f'> **偏移:** {offset:.2%}\n\n',
+                '后推': f'> **后推:** {trader.GetTargetInsPirce(True):.5f} USDT\n\n',
                 '数量': f'> **数量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }

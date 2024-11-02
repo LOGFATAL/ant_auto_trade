@@ -104,6 +104,7 @@ class Trader:
             self.fun_orders[order.cls] = order
         elif order.cls == df.order_class.POS:
             # 补仓
+            idx = idx + 1
             offset_rate = self.offset_list[idx]
             amount_rate = self.amount_list[idx]
             
@@ -145,7 +146,7 @@ class Trader:
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalOriginalQty()
+            order.info['quantity'] = self.GetTotalExecutedQty()
             if order.cls in self.order_class_mark:
                 # 如果已有止盈单 则此次为取消重新挂单
                 order.status = df.order_status.CANCEL
@@ -258,8 +259,7 @@ class Trader:
         if not MixSigConfig().ins_flag: return False
         
         cfg = MixSigConfig()
-        ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
-        tar_price = float(self.ins_price) * (1 + (cfg.ins_offset + ex_rate) * self.sig)
+        tar_price = self.GetTargetInsPirce()
         if self.sig == 1:
             if cur_price < tar_price: return False
         elif self.sig == -1:
@@ -267,13 +267,15 @@ class Trader:
         
         new_price = cur_price * (1 - cfg.ins_offset * self.sig)
         new_price = self.filter.CalcPrice(new_price, self.sig, df.correct_type.PP)
-        logger.error(f'现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price} 新保价：{new_price} 比例: {cfg.ins_offset + ex_rate}')
+        logger.error(f'现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price} 新保价：{new_price}')
 
         if self.ins_price == new_price: return False
-        if (new_price - self.ins_price) / self.ins_price < 0.001: return False
+        
+        diff_offset = (new_price - self.ins_price) / self.ins_price
+        if diff_offset < 0.0001: return False
 
         self.CreateOrder(new_price, df.order_class.INS)
-        return True
+        return diff_offset > 0.001
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
@@ -378,6 +380,17 @@ class Trader:
             return open_order.GetAvgPrice()
         else:
             return cum_quote / executed_qty
+        
+        
+    def GetTargetInsPirce(self, next_flag = False) -> float:
+        ins_offset = MixSigConfig().ins_offset
+        ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
+        price = float(self.ins_price) * (1 + (ins_offset + ex_rate) * self.sig)
+        
+        if next_flag:
+            price = price * (1 + ins_offset * self.sig)
+        
+        return price
     
     
     def GetOrderTime(self) -> int:
@@ -411,7 +424,8 @@ class Trader:
                 break
             
             tqty += order.GetExecutedQty()
-        return self.filter.CalcQuantity(tqty)
+        return tqty
+        # return self.filter.CalcQuantity(tqty)
 
 
     def GenClientId(self, ecls: df.order_class) -> str:
