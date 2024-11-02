@@ -366,8 +366,11 @@ class Trader:
 
     
     def GetAvgPrice(self) -> float:
-        cum_quote = 0.0
-        executed_qty = 0.0
+        open_order = self.GetFuncOrder(df.order_class.OPEN)
+        if open_order is None: return 0.0
+        
+        cum_quote = open_order.GetCumQuote()
+        executed_qty = open_order.GetExecutedQty()
         for order in self.pos_orders.values():
             if order.status != df.order_status.FILLED:
                 break
@@ -375,11 +378,7 @@ class Trader:
             cum_quote += order.GetCumQuote()
             executed_qty += order.GetExecutedQty()
         
-        if cum_quote == 0.0 and executed_qty == 0.0:
-            open_order = self.GetFuncOrder(df.order_class.OPEN)
-            return open_order.GetAvgPrice()
-        else:
-            return cum_quote / executed_qty
+        return cum_quote / executed_qty
         
         
     def GetTargetInsPirce(self, next_flag = False) -> float:
