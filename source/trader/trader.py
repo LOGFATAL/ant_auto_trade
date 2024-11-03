@@ -138,7 +138,7 @@ class Trader:
             order.type = df.order_type.TAKE_PROFIT
             if order.cls == df.order_class.INS:
                 eff_price = price
-                self.ins_price = price
+                self.ins_price = float(price)
                 order.type = df.order_type.STOP
             
             order.idx = 0
@@ -225,7 +225,7 @@ class Trader:
         state = df.app_status.trading
         if order.cls == df.order_class.OPEN:
             # 开仓确认
-            self.ins_price = msg['avgPrice']
+            self.ins_price = float(msg['avgPrice'])
             
             # 创建止盈单
             self.CreateOrder(msg['avgPrice'], df.order_class.PROFIT)
