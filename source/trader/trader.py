@@ -126,10 +126,15 @@ class Trader:
             self.ins_price = float(price)
             self.ins_count = self.ins_count + 1
             
+            order.idx = 0
+            order.side = df.order_side(-self.sig)
             order.type = df.order_type.STOP_MARKET
             order.info['stopPrice'] = price
             order.info['timeInForce'] = 'GTC'
             order.info['closePosition'] = 'true'
+            if order.cls in self.order_class_mark:
+                # 如果已有止盈单 则此次为取消重新挂单
+                order.status = df.order_status.CANCEL
         elif order.cls == df.order_class.PROFIT:
             # 止盈/推保
             if MixSigConfig().ins_flag:
