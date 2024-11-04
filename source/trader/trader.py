@@ -279,7 +279,7 @@ class Trader:
         logger.error(f'11111111111111111111111')
         
         diff_offset = (new_price - self.ins_price) / self.ins_price
-        if diff_offset < 0.0001: return False
+        if abs(diff_offset) < 0.0001: return False
         logger.error(f'22222222222222222222222')
 
         self.CreateOrder(new_price, df.order_class.INS)
