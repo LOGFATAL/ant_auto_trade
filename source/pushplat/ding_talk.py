@@ -166,7 +166,6 @@ class PlatDingTalk():
         emj = EMJ.IP.value
         sb = trader.symbol.replace('USDT', '')
         side = '做多' if trader.sig == 1 else '做空'
-        ins_order = trader.GetFuncOrder(order_class.INS)
         offset = abs(trader.ins_price - trader.GetAvgPrice()) / abs(trader.GetAvgPrice())
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         content = {
@@ -175,7 +174,7 @@ class PlatDingTalk():
                 '现价': f'> **现价:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '止盈': f'> **止盈:** {trader.ins_price:.5f} USDT\n\n',
                 '偏移': f'> **偏移:** {offset:.2%}\n\n',
-                '后推': f'> **后推:** {trader.GetTargetInsPirce(True):.5f} USDT\n\n',
+                '后推': f'> **后推:** {trader.GetTargetInsPirce():.5f} USDT\n\n',
                 '数量': f'> **数量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
@@ -199,8 +198,8 @@ class PlatDingTalk():
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
                 '类型': f'> **类型:** {close_type}\n\n',
-                '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '卖出': f'> **卖出:** {close_order.GetAvgPrice()} USDT(实际偏移 {offset:.2%})\n\n',
+                '总量': f'> **总量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '盈亏': f'> **盈亏:** {profit:.6f} USDT(已扣除手续费)\n\n',
                 '统计': f'> **统计:** {order_time} | {order_counts}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'

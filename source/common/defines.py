@@ -68,6 +68,7 @@ class order_type(Enum):
     # system
     LIMIT               = 'LIMIT'               # 限价单
     MARKET              = 'MARKET'              # 市价单
+    STOP_MARKET         = 'STOP_MARKET'         # 市价止损单
     STOP                = 'STOP'                # 止损限价单
     TAKE_PROFIT         = 'TAKE_PROFIT'         # 止盈限价单
     

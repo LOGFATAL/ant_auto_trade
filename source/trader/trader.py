@@ -26,6 +26,7 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
+        self.ins_count: int = -1
         self.ins_price: float = 0.0
         
         self.pos_orders: dict[str, Order] = {}
@@ -43,6 +44,7 @@ class Trader:
         self.amount_list: list[float] = []
         self.cfg: MixSigConfig.MixSigClass = None
         
+        self.ins_count: int = -1
         self.ins_price: float = 0.0
         
         self.pos_orders: dict[str, Order] = {}
@@ -119,34 +121,31 @@ class Trader:
             order.info['quantity'] = eff_qty
             order.info['timeInForce'] = 'GTC'
             self.pos_orders[order.cid] = order
-        # elif order.cls == df.order_class.INS:
-        #     # 推保
-        #     order.type = df.order_type.MARKET
-        #     order.info['reduceOnly'] = 'true'
-        #     order.info['quantity'] = self.GetTotalOriginalQty()
-        #     order.info['timeInForce'] = 'GTC'
-        #     self.fun_orders[order.cid] = order
-        elif order.cls == df.order_class.PROFIT or order.cls == df.order_class.INS:
+        elif order.cls == df.order_class.INS:
+            # 推保
+            self.ins_price = float(price)
+            self.ins_count = self.ins_count + 1
+            
+            order.type = df.order_type.STOP_MARKET
+            order.info['stopPrice'] = price
+            order.info['timeInForce'] = 'GTC'
+            order.info['closePosition'] = 'true'
+        elif order.cls == df.order_class.PROFIT:
             # 止盈/推保
-            if order.cls == df.order_class.PROFIT and MixSigConfig().ins_flag:
+            if MixSigConfig().ins_flag:
                 # 开启推保的时候不止盈
                 return
             
             org_price = price * (1 + self.cfg.profit * self.sig)
             eff_price = self.filter.CalcPrice(org_price, self.sig, df.correct_type.PP)
             
-            order.type = df.order_type.TAKE_PROFIT
-            if order.cls == df.order_class.INS:
-                eff_price = price
-                self.ins_price = float(price)
-                order.type = df.order_type.STOP
-            
             order.idx = 0
             order.side = df.order_side(-self.sig)
+            order.type = df.order_type.TAKE_PROFIT
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalExecutedQty()
+            order.info['quantity'] = self.GetTotalOriginalQty()
             if order.cls in self.order_class_mark:
                 # 如果已有止盈单 则此次为取消重新挂单
                 order.status = df.order_status.CANCEL
@@ -279,7 +278,7 @@ class Trader:
         logger.error(f'22222222222222222222222')
 
         self.CreateOrder(new_price, df.order_class.INS)
-        return diff_offset > 0.001
+        return self.ins_count % 2 == 0
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
@@ -385,12 +384,12 @@ class Trader:
         return cum_quote / executed_qty
         
         
-    def GetTargetInsPirce(self, next_flag = False) -> float:
+    def GetTargetInsPirce(self) -> float:
         ins_offset = MixSigConfig().ins_offset
         ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
         price = float(self.ins_price) * (1 + (ins_offset + ex_rate) * self.sig)
         
-        if next_flag:
+        if ex_rate == 0:
             price = price * (1 + ins_offset * self.sig)
         
         return price
