@@ -260,6 +260,8 @@ class Trader:
         
         cfg = MixSigConfig()
         tar_price = self.GetTargetInsPirce()
+        logger.error(f'-----------------------------------------------------------------')
+        logger.error(f'计算前[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}]')
         if self.sig == 1:
             if cur_price < tar_price: return False
         elif self.sig == -1:
@@ -267,12 +269,14 @@ class Trader:
         
         new_price = cur_price * (1 - cfg.ins_offset * self.sig)
         new_price = self.filter.CalcPrice(new_price, self.sig, df.correct_type.PP)
-        logger.error(f'现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price} 新保价：{new_price}')
+        logger.error(f'计算后[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}] 新保价：{new_price}')
 
         if self.ins_price == new_price: return False
+        logger.error(f'11111111111111111111111')
         
         diff_offset = (new_price - self.ins_price) / self.ins_price
         if diff_offset < 0.0001: return False
+        logger.error(f'22222222222222222222222')
 
         self.CreateOrder(new_price, df.order_class.INS)
         return diff_offset > 0.001
