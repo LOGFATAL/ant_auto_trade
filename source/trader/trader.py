@@ -357,7 +357,7 @@ class Trader:
             
             close_order = order
             if order.cls == df.order_class.INS:
-                close_type = '推保止盈'
+                close_type = f'推保止盈 {self.ins_count}次'
             elif order.cls == df.order_class.STOP:
                 close_type = '限价止损'
             elif order.cls == df.order_class.REVESE:

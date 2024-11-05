@@ -166,7 +166,7 @@ class PlatDingTalk():
         emj = EMJ.IP.value
         sb = trader.symbol.replace('USDT', '')
         side = '做多' if trader.sig == 1 else '做空'
-        offset = abs(trader.ins_price - trader.GetAvgPrice()) / abs(trader.GetAvgPrice())
+        offset = abs(trader.ins_price - trader.GetAvgPrice()) / trader.GetAvgPrice()
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
         content = {
                 '标题': f'### {emj}**推保提醒**{emj}\n\n',
@@ -178,7 +178,7 @@ class PlatDingTalk():
                 '数量': f'> **数量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'
         }
-        title = f'{emj}推保提醒_{sb}_{side[-1]}_{g_lv_tmp[trader.lv].value}'
+        title = f'{emj}推保提醒_{sb}_{side[-1]}'
         self.Push(title, ''.join(content.values()))
 
 
@@ -190,10 +190,8 @@ class PlatDingTalk():
         order_counts = f'补仓({trader.GetFilledOrderCounts()}次)'
         
         emj = EMJ.PP.value
-        open_order = trader.GetFuncOrder(order_class.OPEN)
         close_order, close_type = trader.GetStopInfo()
-        
-        offset = abs(close_order.GetAvgPrice() - open_order.GetAvgPrice()) / abs(open_order.GetAvgPrice())
+        offset = abs(close_order.GetAvgPrice() - trader.GetAvgPrice()) / trader.GetAvgPrice()
         content = {
                 '标题': f'### {emj}**平仓提醒**{emj}\n\n',
                 '项目': project,
