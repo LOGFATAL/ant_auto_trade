@@ -51,7 +51,7 @@ class Order:
 
         
     def GetDetail(self) -> str:
-        return f'{self.GetSimple()}\n MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'
+        return f'MainInfo: {self.info}\n CallbackMsg: {self.callback_msg}'
         
     
     def Update(self, msg: dict) -> None:

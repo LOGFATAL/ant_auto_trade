@@ -216,10 +216,10 @@ class Trader:
         if order is None:
             logger.error(f'{cid} not found')
             return df.app_status.error
-        
-        if df.order_status(msg['status']) != order.status:
-            logger.info(f'ConfirmOrder:\t{order.GetSimple()} turn to {msg["status"]}')
            
+        if df.order_status(msg['status']) != order.status:
+            logger.info(f'ConfirmOrder:\t{order.GetSimple()} turn to {msg["status"]}\n MainInfo: {order.info}\n CallbackMsg: {msg}')
+        
         order.Update(msg)
         if order.status == df.order_status.NEW or \
            order.status == df.order_status.EXPIRED or \
@@ -357,7 +357,7 @@ class Trader:
             
             close_order = order
             if order.cls == df.order_class.INS:
-                close_type = f'推保止盈 {self.ins_count}次'
+                close_type = f'推保止盈 {self.ins_count + 1}次'
             elif order.cls == df.order_class.STOP:
                 close_type = '限价止损'
             elif order.cls == df.order_class.REVESE:
