@@ -150,7 +150,7 @@ class Trader:
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalOriginalQty()
+            order.info['quantity'] = self.GetTotalExecutedQty()
             if order.cls in self.order_class_mark:
                 # 如果已有止盈单 则此次为取消重新挂单
                 order.status = df.order_status.CANCEL
@@ -167,7 +167,10 @@ class Trader:
             order.info['price'] = eff_price
             order.info['stopPrice'] = eff_price
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalOriginalQty()
+            order.info['quantity'] = self.GetTotalExecutedQty()
+            
+            if order.cls == df.order_class.PROFIT:
+                order.info['quantity'] = self.GetTotalOriginalQty()
         elif order.cls == df.order_class.REVESE:
             # 反向市价单 容错平仓
             # 只有出了-2021错误才会进入
@@ -175,7 +178,7 @@ class Trader:
             order.type = df.order_type.MARKET
             order.side = df.order_side(-self.sig)
             order.info['reduceOnly'] = 'true'
-            order.info['quantity'] = self.GetTotalOriginalQty()
+            order.info['quantity'] = self.GetTotalExecutedQty()
             order.status = df.order_status.INIT
         else:
             logger.error('CreateOrder: \torder class not found')
@@ -416,6 +419,10 @@ class Trader:
     
     def GetTotalOriginalQty(self) -> float:
         tqty = 0.0
+        open_order = self.GetFuncOrder(df.order_class.OPEN)
+        if open_order:
+            tqty += open_order.GetQuantity()
+        
         for order in self.pos_orders.values():
             tqty += order.GetQuantity()
         return self.filter.CalcQuantity(tqty)
