@@ -317,6 +317,10 @@ class AntAutoTrade:
                 break
         
         if self.status != df.app_status.statement:
+            open_order = self.trader.GetFuncOrder(df.order_class.OPEN)
+            if open_order is None or open_order.status!= df.order_status.FILLED:
+                return
+            
             res = self.trader.InsuranceCheck(self.cur_price)
             if res: self.pushplat.PushInsuranceMessage(self.trader)
         
