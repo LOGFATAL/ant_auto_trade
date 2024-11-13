@@ -28,6 +28,7 @@ class Trader:
         
         self.ins_count: int = -1
         self.ins_price: float = 0.0
+        self.ins_distance: float = 0.0
         
         self.pos_orders: dict[str, Order] = {}
         self.fun_orders: dict[str, Order] = {}
@@ -46,6 +47,7 @@ class Trader:
         
         self.ins_count: int = -1
         self.ins_price: float = 0.0
+        self.ins_distance: float = 0.0
         
         self.pos_orders: dict[str, Order] = {}
         self.fun_orders: dict[str, Order] = {}
@@ -264,7 +266,7 @@ class Trader:
         if not MixSigConfig().ins_flag: return False
         
         cfg = MixSigConfig()
-        tar_price = self.GetTargetInsPirce()
+        tar_price = float(self.ins_price) * (1 + self.cfg.profit * self.sig)
         logger.error(f'-----------------------------------------------------------------')
         logger.error(f'计算前[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}]')
         if self.sig == 1:
