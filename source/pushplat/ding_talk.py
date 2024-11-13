@@ -171,7 +171,7 @@ class PlatDingTalk():
         content = {
                 '标题': f'### {emj}**推保提醒**{emj}\n\n',
                 '项目': project,
-                '现价': f'> **现价:** {trader.GetAvgPrice():.5f} USDT\n\n',
+                '成本': f'> **成本:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '止盈': f'> **止盈:** {trader.ins_price:.5f} USDT\n\n',
                 '偏移': f'> **偏移:** {offset:.2%}\n\n',
                 '后推': f'> **后推:** {trader.GetTargetInsPirce():.5f} USDT\n\n',

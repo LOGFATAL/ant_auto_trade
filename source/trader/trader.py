@@ -273,7 +273,18 @@ class Trader:
             if cur_price < tar_price: return False
         elif self.sig == -1:
             if cur_price > tar_price: return False
-        
+
+        avg_price = self.GetAvgPrice()
+        distance = abs((cur_price - avg_price) / avg_price)
+        res_rate = (distance - self.cfg.profit) / 2 + self.cfg.profit - cfg.ins_offset
+
+        tar_price = avg_price * (1 + res_rate * self.sig)
+        if self.sig == 1:
+            if cur_price < tar_price: return False
+        elif self.sig == -1:
+            if cur_price > tar_price: return False
+
+
         new_price = cur_price * (1 - cfg.ins_offset * self.sig)
         new_price = self.filter.CalcPrice(new_price, self.sig, df.correct_type.PP)
         logger.error(f'计算后[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}] 新保价：{new_price}')
