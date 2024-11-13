@@ -103,7 +103,6 @@ class Trader:
             
             order.type = df.order_type.MARKET
             order.info['quantity'] = eff_qty
-            self.fun_orders[order.cls] = order
         elif order.cls == df.order_class.POS:
             # 补仓
             idx = idx + 1
@@ -120,7 +119,6 @@ class Trader:
             order.info['price'] = eff_price
             order.info['quantity'] = eff_qty
             order.info['timeInForce'] = 'GTC'
-            self.pos_orders[order.cid] = order
         elif order.cls == df.order_class.INS:
             # 推保
             self.ins_price = float(price)
