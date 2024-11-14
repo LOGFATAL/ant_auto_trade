@@ -322,6 +322,10 @@ class Trader:
             for order in self.pos_orders.values():
                 AppendActivate(order)
         else:
+            revse_order = self.GetFuncOrder(df.order_class.REVESE)
+            if revse_order is not None:
+                AppendActivate(revse_order)
+                
             AppendActivate(self.GetFuncOrder(df.order_class.INS))
         
         return order_list
