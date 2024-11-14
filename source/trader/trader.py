@@ -124,6 +124,7 @@ class Trader:
         elif order.cls == df.order_class.INS:
             # 推保
             self.ins_price = float(price)
+            self.ins_distance = abs((self.ins_price - self.GetAvgPrice()) / self.GetAvgPrice())
             self.ins_count = self.ins_count + 1
             
             order.idx = 0
@@ -266,43 +267,29 @@ class Trader:
         if not MixSigConfig().ins_flag: return False
         
         cfg = MixSigConfig()
-        tar_price = float(self.ins_price) * (1 + self.cfg.profit * self.sig)
-        logger.error(f'-----------------------------------------------------------------')
-        logger.error(f'计算前[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}]')
-        if self.sig == 1:
-            if cur_price < tar_price: return False
-        elif self.sig == -1:
-            if cur_price > tar_price: return False
-
         avg_price = self.GetAvgPrice()
-        distance = abs((cur_price - avg_price) / avg_price)
-        res_rate = (distance - self.cfg.profit) / 2 + self.cfg.profit - cfg.ins_offset
-
-        tar_price = avg_price * (1 + res_rate * self.sig)
-        if self.sig == 1:
-            if cur_price < tar_price: return False
-        elif self.sig == -1:
-            if cur_price > tar_price: return False
-
-
-        new_price = cur_price * (1 - cfg.ins_offset * self.sig)
-        new_price = self.filter.CalcPrice(new_price, self.sig, df.correct_type.PP)
-        logger.error(f'计算后[现价：{cur_price} 目标价：{tar_price} 现保价: {self.ins_price}] 新保价：{new_price}')
-
-        if self.ins_price == new_price: return False
-        logger.error(f'11111111111111111111111')
+        cur_distance = abs((cur_price - avg_price) / avg_price)
+        logger.error(f'计算后[现价：{cur_price} 现距：{cur_distance:.2%} 现保价: {self.ins_price} 现保距: {self.ins_distance:.2%}]')
+        if cur_distance < self.ins_distance:
+            return False
         
-        diff_offset = (new_price - self.ins_price) / self.ins_price
-        if abs(diff_offset) < 0.0001: return False
-        logger.error(f'22222222222222222222222')
+        res_rate = (cur_distance - self.cfg.profit) / 2 + self.cfg.profit - cfg.ins_offset
+        new_ins_price = avg_price * (1 + res_rate * self.sig)
 
-        self.CreateOrder(new_price, df.order_class.INS)
+        diff_distance = (new_ins_price - float(self.ins_price)) / float(self.ins_price)
+        logger.error(f'计算后[新距：{cur_price} 新保价：{new_ins_price} 距差: {diff_distance:.2%}]')
+        if abs(diff_distance) < 0.0001: 
+            return False
+
+        self.CreateOrder(new_ins_price, df.order_class.INS)
         return self.ins_count % 2 == 0
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
         logger.info(f'ReverseOpenOrder: {order.GetSimple()}')
-        if order.cls != df.order_class.STOP and order.cls != df.order_class.PROFIT:
+        if order.cls != df.order_class.INS and \
+           order.cls != df.order_class.STOP and \
+           order.cls != df.order_class.PROFIT:
             return
         
         self.CreateOrder(0, df.order_class.REVESE)
@@ -404,13 +391,14 @@ class Trader:
         
         
     def GetTargetInsPirce(self) -> float:
-        ins_offset = MixSigConfig().ins_offset
-        ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
-        price = float(self.ins_price) * (1 + (ins_offset + ex_rate) * self.sig)
+        # ins_offset = MixSigConfig().ins_offset
+        # ex_rate = self.cfg.profit if df.order_class.INS not in self.order_class_mark else 0
+        # price = float(self.ins_price) * (1 + (ins_offset + ex_rate) * self.sig)
         
-        if ex_rate == 0:
-            price = price * (1 + ins_offset * self.sig)
+        # if ex_rate == 0:
+        #     price = price * (1 + ins_offset * self.sig)
         
+        price = float(self.ins_price) * (1 + self.cfg.profit * self.sig)
         return price
     
     
