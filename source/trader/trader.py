@@ -70,6 +70,7 @@ class Trader:
             logger.error(f'lv: {lv}, sid: {self.cfg.sid}, profit: {self.cfg.profit}, offset size not equal to amount size')
             return
         
+        self.ins_distance = self.cfg.profit
         self.CreateOrder(price, df.order_class.OPEN)
         
     
