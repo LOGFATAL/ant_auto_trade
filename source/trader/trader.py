@@ -70,7 +70,6 @@ class Trader:
             logger.error(f'lv: {lv}, sid: {self.cfg.sid}, profit: {self.cfg.profit}, offset size not equal to amount size')
             return
         
-        self.ins_distance = self.cfg.profit
         self.CreateOrder(price, df.order_class.OPEN)
         
     
@@ -269,20 +268,24 @@ class Trader:
         
         cfg = MixSigConfig()
         avg_price = self.GetAvgPrice()
-        if cur_price * self.sig < avg_price * self.sig:
-            return False
+        # if cur_price * self.sig < avg_price * self.sig:
+        #     return False
         
         cur_distance = abs((cur_price - avg_price) / avg_price)
         logger.error('--------------------------------------------')
         logger.error(f'计算后[现价：{cur_price} 现距：{cur_distance:.2%} 现保价: {self.ins_price} 现保距: {self.ins_distance:.2%}]')
-        if cur_distance < self.ins_distance:
+        if cur_distance < self.cfg.profit:
             return False
         
-        res_rate = (cur_distance - self.cfg.profit) / 2 + self.cfg.profit - cfg.ins_offset
-        new_ins_price = avg_price * (1 + res_rate * self.sig)
+        res_distance = (cur_distance - self.cfg.profit) / 2 + self.cfg.profit - cfg.ins_offset
+        if res_distance < self.ins_distance:
+            return False
+        
+        new_ins_price = avg_price * (1 + res_distance * self.sig)
+        new_ins_price = self.filter.CalcPrice(new_ins_price, self.sig, df.correct_type.PP)
 
-        diff_distance = (new_ins_price - float(self.ins_price)) / float(self.ins_price)
-        logger.error(f'计算后[新距：{cur_price} 新保价：{new_ins_price} 距差: {diff_distance:.2%}]')
+        diff_distance = abs((new_ins_price - float(self.ins_price)) / float(self.ins_price))
+        logger.error(f'计算后[新保价：{new_ins_price} 新保距：{res_distance:.2%} 新距差: {res_distance - self.ins_distance:.2%}]')
         if abs(diff_distance) < 0.0001: 
             return False
 

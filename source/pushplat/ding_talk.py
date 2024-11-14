@@ -162,18 +162,20 @@ class PlatDingTalk():
         self.Push(title, ''.join(content.values()))
 
 
-    def PushInsuranceMessage(self, trader: Trader) -> None:
+    def PushInsuranceMessage(self, cur_price: float, trader: Trader) -> None:
         emj = EMJ.IP.value
         sb = trader.symbol.replace('USDT', '')
         side = '做多' if trader.sig == 1 else '做空'
+        pyramid = abs((cur_price - trader.ins_price) / trader.ins_price)
         offset = abs(trader.ins_price - trader.GetAvgPrice()) / trader.GetAvgPrice()
         project = self.GetProjectStr(trader.sig, trader.symbol, trader.leverage)
+        
         content = {
                 '标题': f'### {emj}**推保提醒**{emj}\n\n',
                 '项目': project,
                 '成本': f'> **成本:** {trader.GetAvgPrice():.5f} USDT\n\n',
                 '止盈': f'> **止盈:** {trader.ins_price:.5f} USDT\n\n',
-                '偏移': f'> **偏移:** {offset:.2%}\n\n',
+                '偏移': f'> **偏移:** 止盈偏移({offset:.2%}) 金字塔间距({pyramid:.2%})\n\n',
                 # '后推': f'> **后推:** {trader.GetTargetInsPirce():.5f} USDT\n\n',
                 '数量': f'> **数量:** {trader.GetTotalExecutedQty()} {sb}\n\n',
                 '时间': f'> **时间:** {utils.GetTimeStrZh()}\n\n'

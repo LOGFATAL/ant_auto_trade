@@ -322,7 +322,7 @@ class AntAutoTrade:
                 return
             
             res = self.trader.InsuranceCheck(self.cur_price)
-            if res: self.pushplat.PushInsuranceMessage(self.trader)
+            if res: self.pushplat.PushInsuranceMessage(self.cur_price, self.trader)
         
         
     def Statement(self) -> None:
