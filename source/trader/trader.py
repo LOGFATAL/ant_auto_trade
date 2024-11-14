@@ -269,7 +269,11 @@ class Trader:
         
         cfg = MixSigConfig()
         avg_price = self.GetAvgPrice()
+        if cur_price * self.sig < avg_price * self.sig:
+            return False
+        
         cur_distance = abs((cur_price - avg_price) / avg_price)
+        logger.error('--------------------------------------------')
         logger.error(f'计算后[现价：{cur_price} 现距：{cur_distance:.2%} 现保价: {self.ins_price} 现保距: {self.ins_distance:.2%}]')
         if cur_distance < self.ins_distance:
             return False
