@@ -178,7 +178,6 @@ class Trader:
             order.idx = 0
             order.type = df.order_type.MARKET
             order.side = df.order_side(-self.sig)
-            order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalExecutedQty()
             order.status = df.order_status.INIT
         else:
@@ -268,8 +267,8 @@ class Trader:
         
         cfg = MixSigConfig()
         avg_price = self.GetAvgPrice()
-        # if cur_price * self.sig < avg_price * self.sig:
-        #     return False
+        if cur_price * self.sig < self.ins_price * self.sig:
+            return False
         
         cur_distance = abs((cur_price - avg_price) / avg_price)
         logger.error('--------------------------------------------')
