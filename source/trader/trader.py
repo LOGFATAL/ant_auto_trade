@@ -179,7 +179,6 @@ class Trader:
             order.side = df.order_side(-self.sig)
             order.type = df.order_type.MARKET
             order.info['reduceOnly'] = 'true'
-            order.info['timeInForce'] = 'GTC'
             order.info['quantity'] = self.GetTotalExecutedQty()
         else:
             logger.error('CreateOrder: \torder class not found')
