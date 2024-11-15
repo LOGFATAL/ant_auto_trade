@@ -170,16 +170,17 @@ class Trader:
             order.info['reduceOnly'] = 'true'
             order.info['quantity'] = self.GetTotalExecutedQty()
             
-            if order.cls == df.order_class.PROFIT:
+            if order.cls == df.order_class.PROTECT:
                 order.info['quantity'] = self.GetTotalOriginalQty()
         elif order.cls == df.order_class.REVESE:
             # 反向市价单 容错平仓
             # 只有出了-2021错误才会进入
             order.idx = 0
-            order.type = df.order_type.MARKET
             order.side = df.order_side(-self.sig)
+            order.type = df.order_type.MARKET
+            order.info['reduceOnly'] = 'true'
+            order.info['timeInForce'] = 'GTC'
             order.info['quantity'] = self.GetTotalExecutedQty()
-            order.status = df.order_status.INIT
         else:
             logger.error('CreateOrder: \torder class not found')
 
@@ -293,6 +294,9 @@ class Trader:
 
 
     def ReverseOpenOrder(self, order: Order) -> None:
+        if df.order_class.REVESE in self.order_class_mark:
+            return
+        
         logger.info(f'ReverseOpenOrder: {order.GetSimple()}')
         if order.cls != df.order_class.INS and \
            order.cls != df.order_class.STOP and \
@@ -324,8 +328,8 @@ class Trader:
             revse_order = self.GetFuncOrder(df.order_class.REVESE)
             if revse_order is not None:
                 AppendActivate(revse_order)
-                
-            AppendActivate(self.GetFuncOrder(df.order_class.INS))
+            else:    
+                AppendActivate(self.GetFuncOrder(df.order_class.INS))
         
         return order_list
     
